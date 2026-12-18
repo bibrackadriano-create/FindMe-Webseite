@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>FindMe – Beta-Regeln, Nutzungsbedingungen &amp; Datenschutz | Private Beta</title>
+<meta name="description" content="Die FindMe Beta-Regeln einfach erklärt: nur eigene Geräte, ausdrückliche Einwilligung, kein heimliches Orten, keine Ende-zu-Ende-Verschlüsselung, Beta kann Fehler haben, kein Notruf.">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" type="image/png" href="FindMe-App-Icon.png">
+<style>
+/* Gleiches Design wie zugang-anfragen.html / einladung.html. */
+:root{
+  --bg:#0a0c10;--card:#12151c;--card-edge:rgba(255,255,255,.07);
+  --text:#e8eaee;--muted:#9aa1ad;--accent:#8fb8c9;--accent-dark:#1a2831;
+  --ok:#8fc7a5;--warn:#d9b48f;--danger:#d99a8f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:auto;max-width:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.55;min-height:100dvh;max-width:100%;
+  overflow-x:clip;overscroll-behavior-x:none;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+img,svg{max-width:100%}
+.topbar{position:sticky;top:0;z-index:1001;display:flex;align-items:center;gap:14px;
+  padding:calc(18px + env(safe-area-inset-top)) 20px 14px;
+  background:rgba(10,12,16,.82);backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%)}
+.mark{width:46px;height:46px;border-radius:13px;flex:none;background:var(--accent-dark);
+  color:var(--accent);display:grid;place-items:center}
+.mark svg{width:25px;height:25px}
+.topTitle{flex:1;min-width:0}
+h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sub{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.badge{flex:none;font-size:12px;font-weight:650;line-height:1.25;text-align:center;
+  border-radius:999px;padding:4px 11px;background:var(--accent-dark);color:var(--accent);
+  border:1px solid rgba(143,184,201,.35);white-space:nowrap}
+main{padding:10px 16px 24px;max-width:640px;margin:0 auto;width:100%}
+.intro{display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:12px 6px 18px;animation:findme-in .32s cubic-bezier(.22,.8,.28,1) both}
+@keyframes findme-in{from{transform:translateY(10px)}to{transform:none}}
+.introLogo{width:76px;height:76px;border-radius:24px;display:block;border:1px solid var(--card-edge)}
+.introName{margin-top:12px;font-size:27px;font-weight:700;letter-spacing:-.01em}
+.introTitle{margin:8px 0 6px;font-size:20px;font-weight:650;overflow-wrap:anywhere}
+.introText{color:var(--muted);margin:0;overflow-wrap:anywhere}
+.card{background:linear-gradient(180deg,#141821,#10131a);border:1px solid var(--card-edge);
+  border-radius:20px;padding:22px;margin-bottom:16px;max-width:100%;
+  animation:findme-in .32s cubic-bezier(.22,.8,.28,1) both}
+.card.warn{border-color:rgba(217,180,143,.45);background:linear-gradient(180deg,#1d1912,#14110c)}
+h2{margin:0 0 10px;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+p{margin:0 0 10px;color:var(--muted);overflow-wrap:anywhere}
+p:last-child{margin-bottom:0}
+p strong,li strong{color:var(--text)}
+ul{margin:0 0 10px;padding-left:22px;color:var(--muted)}
+ul:last-child{margin-bottom:0}
+li{margin-bottom:7px;overflow-wrap:anywhere}
+a{color:var(--accent);font-weight:650}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  background:var(--accent);color:#0d141d;border:none;border-radius:14px;padding:14px 20px;
+  font-size:16px;font-weight:650;line-height:1.25;text-align:center;
+  cursor:pointer;font-family:inherit;min-height:52px;text-decoration:none;margin-top:14px;
+  transition:transform .12s ease}
+.btn.ghost{background:#1c212b;color:var(--text)}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.footHint{color:var(--muted);font-size:14px;text-align:center;margin:4px 6px 0;overflow-wrap:anywhere}
+@media(max-width:430px){
+  main{padding-left:12px;padding-right:12px}
+  .card{padding:18px 16px;margin-bottom:14px}
+  .topbar{padding-left:16px;padding-right:16px}
+  .introLogo{width:80px;height:80px;border-radius:22px}
+}
+@media(min-width:760px){
+  .topbar{padding-left:max(28px,calc((100vw - 1180px)/2));padding-right:max(28px,calc((100vw - 1180px)/2))}
+  main{max-width:680px;padding:18px 28px 36px}
+  .intro{padding-top:28px}
+  .introText{max-width:520px}
+  .card{padding:26px 28px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.5v5c0 4.6 3 8 7 10 4-2 7-5.4 7-10v-5z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg>
+  </div>
+  <div class="topTitle">
+    <h1>Beta-Regeln</h1>
+    <p class="sub">FindMe · Private Beta</p>
+  </div>
+  <span class="badge">Version 1.0</span>
+</header>
+
+<main>
+  <section class="intro" aria-label="Beta-Regeln">
+    <img class="introLogo" src="FindMe-App-Icon.png" alt="" aria-hidden="true">
+    <div class="introName">FindMe</div>
+    <h2 class="introTitle">Beta-Regeln, Nutzungsbedingungen &amp; Datenschutz</h2>
+    <p class="introText"><strong>Version 1.0 · Stand: 18. Dezember 2026</strong><br>
+      Einfach erklärt, ohne Kleingedrucktes. Bitte lies alles in Ruhe,
+      bevor du Zugang anfragst oder die App herunterlädst.</p>
+  </section>
+
+  <section class="card warn">
+    <h2>Das Wichtigste zuerst</h2>
+    <ul>
+      <li><strong>Nur deine eigenen Geräte</strong> – oder Geräte von
+        Personen, die ausdrücklich zugestimmt haben, dass du sie sehen
+        darfst. <strong>Kein heimliches Orten</strong>, keine fremden
+        Geräte, keine fremden Konten.</li>
+      <li><strong>Keine Ende-zu-Ende-Verschlüsselung:</strong> Der
+        Besitzer der FindMe-Datenbank kann Standorte, Fotos und
+        Ton-Nachrichten technisch in der Firebase-Konsole sehen.
+        Nutze FindMe nur, wenn das für dich in Ordnung ist.</li>
+      <li><strong>Beta heißt: Es kann Fehler geben.</strong> FindMe
+        kann ausfallen, falsche oder alte Standorte zeigen oder Daten
+        verlieren. Es gibt keine Garantie, dass alles immer geht.</li>
+      <li><strong>FindMe ist kein Notruf.</strong> Der Notfall-Knopf
+        informiert nur deine Familie in der App. Im Ernstfall immer
+        die <strong>112</strong> wählen.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>1. Was FindMe ist</h2>
+    <p>FindMe ist eine <strong>private Beta</strong> von Adriano, keine
+      fertige App und kein Produkt einer Firma. Die Plätze sind
+      begrenzt (zuerst 50 Leute, später können es mehr werden, zum
+      Beispiel 100). Es gibt <strong>keinen Anspruch</strong> auf einen
+      Platz, einen Code oder darauf, dass die Beta weiterläuft. Die
+      Beta kann jederzeit geändert, pausiert oder beendet werden.</p>
+    <p>Diese Regeln sind einfach erklärt und ehrlich gemeint. Sie sind
+      <strong>keine Rechtsberatung</strong> und ersetzen keine
+      anwaltlich geprüften Bedingungen. Wenn sich die Regeln ändern,
+      gibt es eine neue Version mit neuem Stand – dann musst du
+      erneut zustimmen.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Nur eigene Geräte, nur mit Einwilligung</h2>
+    <ul>
+      <li>Du darfst nur Geräte orten, die <strong>dir gehören</strong>
+        oder deren Besitzer <strong>ausdrücklich eingewilligt</strong>
+        hat. Standort-Teilen muss auf jedem Gerät selbst
+        eingeschaltet werden und kann jederzeit wieder
+        ausgeschaltet werden.</li>
+      <li><strong>Heimliches Orten ist verboten</strong> – auch nicht
+        bei Partnern, Freunden, Kollegen oder Familie ohne deren
+        Wissen und Zustimmung. Das gilt auch für Klingeln, Foto,
+        Ton-Nachrichten und Sperren fremder Geräte.</li>
+      <li>Familie sieht nur Geräte, die du <strong>ausdrücklich
+        teilst</strong>. Einen Standort-Link gibst du nur an Leute,
+        denen du vertraust – wer den Link hat, sieht deinen Standort
+        bis zum Ablauf oder Widerruf.</li>
+      <li>Dein Zugangscode und dein Google-Konto sind nur für dich.
+        Code nicht weitergeben, Konto nicht teilen, keine fremden
+        Konten benutzen.</li>
+    </ul>
+    <p>Missbrauch – zum Beispiel heimliches Orten – kann
+      <strong>rechtliche Konsequenzen</strong> haben. Das ist keine
+      Drohung, sondern einfach ehrlich gesagt: Wer andere ohne
+      Einwilligung ortet, verstößt gegen ihre Rechte, und Betroffene
+      können sich dagegen wehren. Unabhängig davon wird bei einem
+      Verstoß gegen diese Regeln dein <strong>Zugang widerrufen</strong>:
+      Code ungültig, Freigabe gelöscht, keine neue Anfrage mit
+      demselben Konto.</p>
+  </section>
+
+  <section class="card">
+    <h2>3. Beta: Fehler sind möglich</h2>
+    <ul>
+      <li>Standorte können falsch, alt oder ganz weg sein – zum
+        Beispiel bei ausgeschaltetem oder offline Handy, leerem Akku
+        oder fehlenden Berechtigungen.</li>
+      <li>Ist die App auf dem Zielgerät komplett geschlossen, kommen
+        Klingeln, Foto und Ton erst beim nächsten Öffnen an.</li>
+      <li>Updates, Pausen und Ausfälle sind möglich. Verlass dich
+        nicht allein auf FindMe, wenn es um Sicherheit geht.</li>
+      <li>Die App kommt in der Beta nicht aus dem Play Store. Android
+        kann deshalb warnen (Play Protect). Lade die App nur über
+        diese Webseite herunter, nicht aus fremden Quellen.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>4. Kein Notruf</h2>
+    <p>FindMe und der Notfall-Knopf sind <strong>kein Notruf</strong>
+      und ersetzen keine Rettungsdienste. Der Notfall-Knopf zeigt
+      deinen Standort nur deiner Familie in der App – ob sie ihn
+      sieht, ist nicht garantiert. <strong>Im Ernstfall immer die
+      112 wählen.</strong></p>
+  </section>
+
+  <section class="card">
+    <h2>5. Datenschutz: Welche Daten es gibt</h2>
+    <p>Damit FindMe geht, werden diese Daten in der FindMe-Datenbank
+      bei <strong>Google/Firebase</strong> gespeichert:</p>
+    <ul>
+      <li>Deine Google-E-Mail (und ggf. dein Name aus dem Konto) für
+        Anmeldung, Zugangs-Anfrage und Freigabe.</li>
+      <li>Bei der Zugangs-Anfrage: Name und Nachricht, wenn du sie
+        freiwillig einträgst, plus <strong>Version und Zeitpunkt
+        deiner Zustimmung</strong> zu diesen Regeln. Dieselbe
+        Zustimmung wird beim Einlösen deines Codes gespeichert.</li>
+      <li>Geräte-Daten: Gerätename und Modell, Akku, zuletzt gesehen
+        und – nur wenn Standort-Teilen an ist – Standort mit
+        Genauigkeit und Verlauf.</li>
+      <li>Fotos und Ton-Nachrichten, wenn du sie für dein eigenes
+        Gerät anforderst, und Notfall-Meldungen an deine Familie.</li>
+      <li>Familien-Mitglieder mit Name/E-Mail, wenn gesetzt, und
+        ausdrücklich geteilte Geräte.</li>
+      <li>Von deinem Zugangscode wird nur ein Prüfwert (Hash)
+        gespeichert, nie der Code selbst.</li>
+    </ul>
+    <p>Diese Webseite nutzt <strong>keine Werbe-Tracker</strong>.
+      Karten kommen von OpenStreetMap und Esri (Satellitenbilder),
+      Anmeldung und Datenbank von Google/Firebase. Auf der
+      Zugangs-Seite sieht man öffentlich nur <strong>Zahlen</strong>
+      (wie viele Leute angefragt haben, wie viele Plätze frei sind) –
+      keine Namen und keine E-Mails.</p>
+  </section>
+
+  <section class="card">
+    <h2>6. Wer was sehen kann – ehrlich</h2>
+    <ul>
+      <li><strong>Du</strong> siehst deine eigenen Geräte.</li>
+      <li><strong>Deine Familie</strong> sieht nur Geräte, die du
+        ausdrücklich teilst, und Name/E-Mail der Mitglieder.</li>
+      <li><strong>Wer einen Standort-Link hat</strong>, sieht
+        Gerätename und Standort bis Ablauf (höchstens 24 Stunden)
+        oder Widerruf.</li>
+      <li><strong>Der Besitzer der Datenbank</strong> (Adriano) kann
+        als Projektbesitzer Standorte, Fotos und Ton-Nachrichten
+        technisch in der Firebase-Konsole sehen. Es gibt
+        <strong>keine Ende-zu-Ende-Verschlüsselung</strong>. Das ist
+        eine ehrliche Grenze dieser Beta – nutze FindMe nur, wenn du
+        damit einverstanden bist.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>7. Wie lange Daten bleiben, Löschen, Widerruf</h2>
+    <ul>
+      <li>Die App räumt alte Daten automatisch auf: Verlauf älter als
+        <strong>30 Tage</strong>, Fotos, Ton, Befehle und Notfälle
+        älter als <strong>7 Tage</strong>. Das Löschen läuft über die
+        App und ist nicht sofort in jeder Sekunde garantiert.</li>
+      <li>Du kannst Verlauf, Fotos und Ton in der App löschen, auch
+        dein ganzes Konto. Standort-Teilen kannst du jederzeit
+        ausschalten – das ist dein Widerruf fürs Teilen.</li>
+      <li>Eine offene Zugangs-Anfrage läuft nach 14 Tagen ab. Wird
+        dein Zugang widerrufen (Regelverstoß), wird deine Freigabe
+        gelöscht; schon geteilte Familien-Kopien und Standort-Links
+        können noch bis zu ihrem Ablauf sichtbar sein und werden
+        nach Möglichkeit von Hand entfernt.</li>
+      <li>Bei Fragen zu deinen Daten oder zum Löschen melde dich bei
+        Adriano per WhatsApp oder E-Mail – so, wie du auch deinen
+        Code bekommen hast.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>8. Deine Zustimmung</h2>
+    <p>Vor der Zugangs-Anfrage und vor dem Download setzt du ein
+      Häkchen, dass du diese Beta-Regeln (<strong>Version 1.0, Stand:
+      18. Dezember 2026</strong>) gelesen hast und akzeptierst.
+      Gespeichert werden nur <strong>Version und Zeitpunkt</strong>
+      deiner Zustimmung, zusammen mit deiner Anfrage beziehungsweise
+      deiner Freigabe. Ohne Häkchen geht keine Anfrage und kein
+      Download.</p>
+    <p>Wenn du mit etwas hier nicht einverstanden bist, sende bitte
+      keine Anfrage und lade die App nicht herunter. Das ist völlig
+      in Ordnung.</p>
+    <a class="btn" href="zugang-anfragen.html">Zugang anfragen</a>
+    <a class="btn ghost" href="einladung.html">Code einlösen &amp; herunterladen</a>
+  </section>
+
+  <p class="footHint"><a href="index.html">Zur Startseite</a> ·
+    <a href="zugang-anfragen.html">Zugang anfragen</a> ·
+    <a href="einladung.html">Code einlösen</a></p>
+</main>
+
+</body>
+</html>

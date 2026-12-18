@@ -110,6 +110,24 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
 .statusBox.ok{border-color:rgba(143,199,165,.5);background:#131f18}
 .statusBox.warn{border-color:rgba(217,180,143,.45);background:#1d1912}
 .statusBox.error{border-color:rgba(217,154,143,.5);background:#241512}
+.termsBox{display:flex;gap:12px;align-items:flex-start;margin-top:16px;
+  background:#0d1016;border:1px solid var(--card-edge);border-radius:16px;
+  padding:14px 16px;cursor:pointer}
+.termsBox input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--accent);
+  color-scheme:dark;cursor:pointer}
+.termsBox input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.termsBox span{flex:1;min-width:0;overflow-wrap:anywhere}
+.termsBox a{color:var(--accent);font-weight:650}
+.placesGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.placeBox{background:#0d1016;border:1px solid var(--card-edge);border-radius:16px;
+  padding:14px 8px;text-align:center;min-width:0}
+.placeNum{font-size:28px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.placeLabel{color:var(--muted);font-size:13px;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
+.placesBar{height:10px;border-radius:999px;background:#1c212b;margin-top:16px;overflow:hidden}
+.placesFill{height:100%;width:0;border-radius:999px;background:var(--accent);
+  transition:width .35s ease}
+.placesFill.full{background:var(--warn)}
+@media(max-width:360px){.placeNum{font-size:24px}.placesGrid{gap:8px}}
 .footHint{color:var(--muted);font-size:14px;text-align:center;margin:4px 6px 0;overflow-wrap:anywhere}
 .footHint a{color:var(--accent);font-weight:650}
 /* Eigener Dialog wie in der App */
@@ -153,6 +171,7 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
   .intro{padding-top:28px}
   .introText{max-width:520px}
   .card{padding:26px 28px}
+  .placesGrid{grid-template-columns:repeat(4,1fr)}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;
@@ -178,13 +197,51 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
     <img class="introLogo" src="FindMe-App-Icon.png" alt="" aria-hidden="true">
     <div class="introName">FindMe</div>
     <h2 class="introTitle">Du möchtest FindMe testen?</h2>
-    <p class="introText">FindMe ist eine private Beta. Melde dich mit
-      Google an und sende deine Anfrage. Nach der Genehmigung bekommst
-      du deinen persönlichen Code per WhatsApp oder E-Mail – es kommt
+    <p class="introText">FindMe ist eine private Beta mit begrenzten
+      Plätzen. Melde dich mit Google an und sende deine Anfrage.
+      Nach der Genehmigung bekommst du deinen persönlichen Code per
+      WhatsApp oder E-Mail – es kommt
       <strong>keine automatische E-Mail</strong>.</p>
   </section>
 
   <div class="banner" id="banner" role="status" hidden></div>
+
+  <!-- Live-Stand: nur Zahlen, keine Namen oder E-Mails -->
+  <section class="card" id="places-card" aria-label="Beta-Plätze">
+    <div class="stepHead">
+      <div class="num" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5c0-2.2-1.8-4-4-4s-4 1.8-4 4V20"/><circle cx="12" cy="7.5" r="3.5"/><path d="M19.5 20v-1.2c0-1.8-1-3.3-2.6-3.9M16.8 4.2a3.5 3.5 0 0 1 0 6.6"/></svg>
+      </div>
+      <div class="stepHeadText"><h2 id="places-title">Beta-Plätze</h2></div>
+      <span class="badge locked" id="badge-places">Wird geladen</span>
+    </div>
+    <div class="placesGrid" aria-live="polite">
+      <div class="placeBox">
+        <div class="placeNum" id="places-taken">–</div>
+        <div class="placeLabel">Leute haben schon angefragt</div>
+      </div>
+      <div class="placeBox">
+        <div class="placeNum" id="places-free">–</div>
+        <div class="placeLabel">Plätze noch frei</div>
+      </div>
+      <div class="placeBox">
+        <div class="placeNum" id="places-approved">–</div>
+        <div class="placeLabel">Leute schon genehmigt</div>
+      </div>
+      <div class="placeBox">
+        <div class="placeNum" id="places-limit">50</div>
+        <div class="placeLabel">Plätze insgesamt</div>
+      </div>
+    </div>
+    <div class="placesBar" aria-hidden="true">
+      <div class="placesFill" id="places-fill"></div>
+    </div>
+    <p class="hint" id="places-text" role="status">Der aktuelle Stand
+      wird geladen …</p>
+    <p class="hint small">Hier stehen nur Zahlen. Namen und E-Mails
+      von anderen Leuten siehst du nicht.</p>
+    <button type="button" class="btn ghost wide" id="places-refresh-btn">Stand aktualisieren</button>
+  </section>
 
   <!-- Schritt 1: Google-Anmeldung -->
   <section class="card" id="step-login">
@@ -227,10 +284,22 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
         placeholder="z. B. Ich möchte FindMe in der Beta testen."
         enterkeyhint="done" disabled></textarea>
     </label>
+    <label class="termsBox" for="terms">
+      <input type="checkbox" id="terms">
+      <span>Ich habe die <a href="beta-regeln.html" target="_blank"
+        rel="noopener">Beta-Regeln (Version 1.0, Stand: 18. Dezember
+        2026)</a> gelesen und akzeptiere sie. Mir ist klar: nur
+        eigene Geräte oder ausdrückliche Einwilligung, kein
+        heimliches Orten, keine Ende-zu-Ende-Verschlüsselung, die
+        Beta kann Fehler haben und ist kein Notruf – im Ernstfall
+        112. Version und Zeitpunkt meiner Zustimmung werden
+        gespeichert.</span>
+    </label>
     <button type="button" class="btn wide" id="send-btn" disabled>Zugang anfragen</button>
-    <p class="hint small">Pro Google-Konto ist nur eine Anfrage möglich.
-      Eine offene Anfrage läuft nach 14 Tagen ab, danach kannst du
-      eine neue senden.</p>
+    <p class="hint small">Pro Google-Konto ist nur eine Anfrage möglich
+      und jede Person nimmt nur einen Beta-Platz. Eine offene
+      Anfrage läuft nach 14 Tagen ab, danach kannst du eine neue
+      senden, ohne einen zweiten Platz zu nehmen.</p>
   </section>
 
   <!-- Schritt 3: Status -->
@@ -254,6 +323,7 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
 
   <p class="footHint">Du hast schon einen Code?
     <a href="einladung.html">Hier einlösen</a> ·
+    <a href="beta-regeln.html">Beta-Regeln</a> ·
     <a href="index.html">Zur Startseite</a></p>
 </main>
 
@@ -273,14 +343,17 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
 <script type="module">
 import { FIREBASE_CONFIG, FIREBASE_READY } from "./firebase-config.js";
 import {
-  STATUS_TEXT, ERROR_TEXT, canSubmit, errorState, myRequest,
-  requestState, submitRequest,
+  STATUS_TEXT, ERROR_TEXT, accessConfig, canSubmit,
+  canSubmitWithLimit, errorState, fullText, myRequest, placesText,
+  requestState, submitRequest, watchAccessConfig,
 } from "./access-request-lib.js";
 
 const $ = (id) => document.getElementById(id);
 let user = null, fs = null, db = null, auth = null, authMod = null;
 let currentRequest = null;   // eigene Anfrage oder null
 let statusKnown = false;     // Status erfolgreich geladen?
+let accessCfg = null;        // {limit, taken, free, full} oder null
+let configKnown = false;     // Platz-Stand erfolgreich geladen?
 let authEpoch = 0;           // gegen veraltete Antworten nach Konto-Wechsel
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>';
@@ -348,22 +421,101 @@ function updateCounts() {
   $("name-count").textContent = $("name").value.length + "/60";
   $("message-count").textContent = $("message").value.length + "/240";
 }
+$("terms").addEventListener("change", refreshSendBtn);
 $("name").addEventListener("input", updateCounts);
 $("message").addEventListener("input", updateCounts);
 
-// Senden nur, wenn: angemeldet, E-Mail bestätigt, Status bekannt
-// und keine offene/genehmigte Anfrage im Weg ist.
+// Beta voll und diese Person ist noch nicht mitgezählt?
+function betaFullForMe() {
+  return configKnown && !!accessCfg && accessCfg.full && !currentRequest;
+}
+
+// Live-Zahlen anzeigen (nur Zahlen, keine Namen/E-Mails).
+function renderPlaces() {
+  if (!configKnown || !accessCfg) {
+    $("places-taken").textContent = "–";
+    $("places-free").textContent = "–";
+    $("places-approved").textContent = "–";
+    $("places-limit").textContent = "50";
+    $("places-fill").style.width = "0%";
+    $("places-fill").classList.remove("full");
+    $("places-title").textContent = "Beta-Plätze";
+    setBadge("badge-places", "Nicht geladen", "warn");
+    $("places-text").textContent =
+      "Der Platz-Stand konnte nicht geladen werden. Solange er " +
+      "nicht bekannt ist, kannst du keine Anfrage senden – so " +
+      "wird das Limit nicht aus Versehen überschritten. Prüfe " +
+      "dein Internet und tippe auf „Stand aktualisieren“.";
+    return;
+  }
+  $("places-taken").textContent = String(accessCfg.taken);
+  $("places-free").textContent = String(accessCfg.free);
+  $("places-approved").textContent = String(accessCfg.approved || 0);
+  $("places-limit").textContent = String(accessCfg.limit);
+  const pct = accessCfg.limit > 0
+    ? Math.min(100, Math.round(accessCfg.taken / accessCfg.limit * 100))
+    : 100;
+  $("places-fill").style.width = pct + "%";
+  $("places-fill").classList.toggle("full", accessCfg.full);
+  if (accessCfg.full) {
+    $("places-title").textContent = "Beta voll / Warteliste";
+    setBadge("badge-places", "Beta voll", "warn");
+    $("places-text").textContent = fullText(accessCfg) +
+      (currentRequest && canSubmit(currentRequest)
+        ? " Dein Platz ist schon mitgezählt: Du kannst deine " +
+          "Anfrage unten trotzdem erneut senden."
+        : "");
+  } else {
+    $("places-title").textContent = "Beta-Plätze";
+    setBadge("badge-places",
+      accessCfg.free === 1 ? "1 Platz frei"
+        : accessCfg.free + " Plätze frei", "ok");
+    $("places-text").textContent = placesText(accessCfg) +
+      " Später kann es mehr Plätze geben.";
+  }
+}
+
+function setAccessCfg(cfg) {
+  accessCfg = cfg;
+  configKnown = true;
+  renderPlaces();
+  refreshSendBtn();
+}
+function setAccessCfgError() {
+  accessCfg = null;
+  configKnown = false;
+  renderPlaces();
+  refreshSendBtn();
+}
+async function loadPlaces() {
+  if (!fs || !db) { setAccessCfgError(); return; }
+  try { setAccessCfg(await accessConfig(fs, db)); }
+  catch (_) { setAccessCfgError(); }
+}
+
+// Senden nur, wenn: angemeldet, E-Mail bestätigt, Status und
+// Platz-Stand bekannt, keine offene/genehmigte Anfrage im Weg
+// und noch ein Platz frei ist (oder die Person schon mitgezählt
+// ist). Unbekannter Stand = nicht senden (Limit sicher einhalten).
 function refreshSendBtn() {
   const may = !!user && user.emailVerified === true && statusKnown &&
-    canSubmit(currentRequest);
+    configKnown && $("terms").checked &&
+    canSubmitWithLimit(currentRequest, accessCfg);
   $("send-btn").disabled = !may;
   $("name").disabled = !may;
   $("message").disabled = !may;
   if (user && statusKnown && !canSubmit(currentRequest)) {
     $("send-btn").textContent = requestState(currentRequest) === "genehmigt"
       ? "Anfrage schon genehmigt" : "Anfrage schon gesendet";
+  } else if (betaFullForMe()) {
+    $("send-btn").textContent = "Beta voll – keine Anfrage möglich";
+    setBadge("badge-request", "Beta voll", "warn");
   } else {
     $("send-btn").textContent = "Zugang anfragen";
+    if (user && statusKnown &&
+        !$("step-request").classList.contains("done")) {
+      setBadge("badge-request", "Offen", "locked");
+    }
   }
 }
 
@@ -398,6 +550,7 @@ function showState(req) {
     $("step-status").classList.remove("done");
     $("num-status").textContent = "3";
   }
+  renderPlaces();
   refreshSendBtn();
 }
 
@@ -482,12 +635,14 @@ function setUser(u) {
     $("logout-btn").hidden = true;
     $("name").value = "";
     $("message").value = "";
+    $("terms").checked = false;
     updateCounts();
     $("status-box").textContent =
       "Nach der Anmeldung siehst du hier den Stand deiner Anfrage: " +
       "offen, genehmigt, abgelehnt oder abgelaufen.";
     $("status-box").className = "statusBox";
     hideBanner();
+    renderPlaces();
     refreshSendBtn();
   }
 }
@@ -543,6 +698,11 @@ if (!FIREBASE_READY) {
     const app = appMod.initializeApp(FIREBASE_CONFIG);
     auth = aMod.getAuth(app);
     db = fMod.getFirestore(app);
+    // Live-Stand der Beta-Plätze, auch ohne Anmeldung (nur Zahlen).
+    try {
+      watchAccessConfig(fs, db, setAccessCfg, setAccessCfgError);
+    } catch (_) { loadPlaces(); }
+    $("places-refresh-btn").addEventListener("click", loadPlaces);
     try { await aMod.getRedirectResult(auth); }
     catch (error) {
       showBanner("error", authErrorText(error));
@@ -563,6 +723,7 @@ if (!FIREBASE_READY) {
     });
     $("refresh-btn").addEventListener("click", () => {
       hideBanner();
+      loadPlaces();
       loadStatus(authEpoch);
     });
     $("send-btn").addEventListener("click", async () => {
@@ -574,10 +735,16 @@ if (!FIREBASE_READY) {
         const result = await submitRequest(fs, db, user, {
           name: $("name").value,
           message: $("message").value,
+          termsAccepted: $("terms").checked,
         });
         // Frischen Stand vom Server zeigen, nicht nur vermuten.
+        if (result.config) setAccessCfg(result.config);
         await loadStatus(authEpoch);
-        if (!result.existing) {
+        if (result.state === "voll") {
+          const text = fullText(result.config || accessCfg);
+          showBanner("warn", text);
+          showDialog("warn", "Beta voll / Warteliste", text);
+        } else if (!result.existing) {
           showBanner("ok", STATUS_TEXT.offen);
           showDialog("ok", "Anfrage gesendet", STATUS_TEXT.offen);
         } else if (result.state === "genehmigt") {
@@ -596,6 +763,7 @@ if (!FIREBASE_READY) {
         const card = $("step-request");
         card.classList.remove("shake"); void card.offsetWidth;
         card.classList.add("shake");
+        loadPlaces();
         refreshSendBtn();
       }
     });

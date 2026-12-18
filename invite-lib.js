@@ -13,6 +13,16 @@
 //   weitergegebene APK nützt Fremden deshalb nichts.
 
 export const ADMIN_EMAIL = "bibrack.adriano@gmail.com";
+// Beta-Regeln (beta-regeln.html): Version + Stand der Zustimmung.
+// Muss in access-request-lib.js, beta-regeln.html und den
+// Firestore-Regeln gleich sein – Tests prüfen das.
+export const TERMS_VERSION = "1.0";
+export const TERMS_DATE = "18. Dezember 2026";
+// Zustimmung aktuell? (Version gleich + Zeitpunkt vorhanden)
+export function termsAcceptedCurrent(data) {
+  return !!data && data.termsVersion === TERMS_VERSION &&
+    Number(data.termsAcceptedAtMs) > 0;
+}
 // E-Mail-Vergleiche immer ohne Groß-/Kleinschreibung und Leerzeichen.
 export function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
@@ -131,7 +141,10 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const REDEEM_RETRY_DELAYS_MS = [3000, 5000, 8000];
 
 export async function redeemInvite(fs, db, user, codeInput,
-                                   retryDelaysMs = REDEEM_RETRY_DELAYS_MS) {
+                                   retryDelaysMs = REDEEM_RETRY_DELAYS_MS,
+                                   termsAccepted = false) {
+  // Ohne Häkchen bei den Beta-Regeln wird kein Code verbraucht.
+  if (termsAccepted !== true) return { state: "regeln-nicht-akzeptiert" };
   if (!isCodeShape(codeInput)) return { state: "ungueltig" };
   const codeHash = await hashCode(codeInput);
   const inviteRef = fs.doc(db, "betaInvites", codeHash);
@@ -155,6 +168,8 @@ export async function redeemInvite(fs, db, user, codeInput,
         email: normalizeEmail(user.email),
         viaInvite: codeHash,
         allowedAtMs: Date.now(),
+        termsVersion: TERMS_VERSION,
+        termsAcceptedAtMs: Date.now(),
       });
       return { state: "ok" };
     });
@@ -171,4 +186,22 @@ export async function redeemInvite(fs, db, user, codeInput,
 export async function isAllowed(fs, db, uid) {
   const snap = await fs.getDoc(fs.doc(db, "allowedUsers", uid));
   return snap.exists();
+}
+
+// Freigabe-Daten (oder null) – u. a. ob die Beta-Regeln schon
+// in aktueller Version akzeptiert wurden.
+export async function allowedInfo(fs, db, uid) {
+  const snap = await fs.getDoc(fs.doc(db, "allowedUsers", uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+// Zustimmung nachträglich speichern (Konto war schon frei, z. B.
+// Code in der App eingelöst oder von Adriano eingetragen):
+// nur die beiden Zustimmungs-Felder, Regeln erzwingen das.
+export async function acceptTerms(fs, db, user, now = Date.now()) {
+  await fs.updateDoc(fs.doc(db, "allowedUsers", user.uid), {
+    termsVersion: TERMS_VERSION,
+    termsAcceptedAtMs: now,
+  });
+  return { termsVersion: TERMS_VERSION, termsAcceptedAtMs: now };
 }

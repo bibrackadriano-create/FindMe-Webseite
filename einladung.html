@@ -111,6 +111,14 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
 .banner.ok{border:1px solid rgba(143,199,165,.5);background:#131f18;color:#cfe8d8}
 .banner.warn{border:1px solid rgba(217,180,143,.45);background:#1d1912;color:#e6d3b8}
 .banner.error{border:1px solid rgba(217,154,143,.5);background:#241512;color:#f0c9c0}
+.termsBox{display:flex;gap:12px;align-items:flex-start;margin-top:16px;
+  background:#0d1016;border:1px solid var(--card-edge);border-radius:16px;
+  padding:14px 16px;cursor:pointer}
+.termsBox input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--accent);
+  color-scheme:dark;cursor:pointer}
+.termsBox input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.termsBox span{flex:1;min-width:0;overflow-wrap:anywhere}
+.termsBox a{color:var(--accent);font-weight:650}
 .footHint{color:var(--muted);font-size:14px;text-align:center;margin:4px 6px 0;overflow-wrap:anywhere}
 /* Eigener Dialog wie in der App */
 .dialogBackdrop{position:fixed;inset:0;z-index:3000;background:rgba(3,5,8,.72);display:flex;
@@ -222,6 +230,19 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
         inputmode="text" enterkeyhint="done">
     </label>
     <p class="hint small">Bindestriche sind egal, Kleinbuchstaben gehen auch.</p>
+    <label class="termsBox" for="terms">
+      <input type="checkbox" id="terms">
+      <span>Ich habe die <a href="beta-regeln.html" target="_blank"
+        rel="noopener">Beta-Regeln (Version 1.0, Stand: 18. Dezember
+        2026)</a> gelesen und akzeptiere sie. Mir ist klar: nur
+        eigene Geräte oder ausdrückliche Einwilligung, kein
+        heimliches Orten, keine Ende-zu-Ende-Verschlüsselung, die
+        Beta kann Fehler haben und ist kein Notruf – im Ernstfall
+        112. Version und Zeitpunkt meiner Zustimmung werden
+        gespeichert. Ohne Häkchen kein Einlösen und kein
+        Download.</span>
+    </label>
+    <p class="hint small" id="terms-note" hidden></p>
     <button type="button" class="btn wide" id="redeem-btn" disabled>Code einlösen</button>
   </section>
 
@@ -242,7 +263,10 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
 
   <p class="footHint">Bitte gib Code und App nicht weiter: Die App prüft beim
     Start, ob dein Google-Konto eingeladen ist. Fremde Konten kommen nicht
-    rein – auch nicht mit weitergegebener App-Datei.</p>
+    rein – auch nicht mit weitergegebener App-Datei.<br>
+    <a href="beta-regeln.html">Beta-Regeln</a> ·
+    <a href="zugang-anfragen.html">Zugang anfragen</a> ·
+    <a href="index.html">Zur Startseite</a></p>
 </main>
 
 <!-- Eigener Dialog wie in der App -->
@@ -260,12 +284,16 @@ h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywher
 
 <script type="module">
 import { FIREBASE_CONFIG, FIREBASE_READY } from "./firebase-config.js";
-import { APK_URL, STATE_TEXT, formatCode, isCodeShape, normalizeCode, redeemInvite, isAllowed, errorState } from "./invite-lib.js";
+import { APK_URL, STATE_TEXT, TERMS_VERSION, acceptTerms, allowedInfo,
+  formatCode, isCodeShape, normalizeCode, redeemInvite, errorState,
+  termsAcceptedCurrent } from "./invite-lib.js";
 
 const $ = (id) => document.getElementById(id);
 let user = null, fs = null, db = null, auth = null, authMod = null;
 let downloadUnlocked = false;
 let unlockedUid = "";
+let alreadyAllowed = false;  // Konto schon freigeschaltet?
+let termsStored = false;     // Zustimmung schon gespeichert?
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>';
 const ICONS = {
@@ -341,6 +369,11 @@ function unlockDownload() {
 function relockDownload() {
   downloadUnlocked = false;
   unlockedUid = "";
+  alreadyAllowed = false;
+  termsStored = false;
+  $("terms").checked = false;
+  $("terms").disabled = false;
+  $("terms-note").hidden = true;
   for (const [step, num, badge, n] of [
     ["step-code", "num-code", "badge-code", "2"],
     ["step-download", "num-download", "badge-download", "3"]]) {
@@ -362,7 +395,8 @@ function relockDownload() {
 }
 function refreshRedeemBtn() {
   $("redeem-btn").disabled =
-    !user || downloadUnlocked || !isCodeShape($("code").value);
+    !user || downloadUnlocked || !$("terms").checked ||
+    !isCodeShape($("code").value);
 }
 function setUser(u) {
   if (downloadUnlocked && (!u || u.uid !== unlockedUid)) relockDownload();
@@ -401,10 +435,28 @@ function showSuccess(already) {
     ? "Dein Google-Konto ist schon für die FindMe-Beta freigeschaltet. Du brauchst keinen neuen Code."
     : "Einladung eingelöst! Dein Google-Konto ist jetzt für die FindMe-Beta freigeschaltet. Der Code ist ab jetzt ungültig.";
   showBanner("ok", text);
-  unlockDownload();
-  refreshRedeemBtn();
-  showDialog("ok", already ? "Schon freigeschaltet" : "Einladung eingelöst",
-      text + " Der Download ist jetzt unten freigeschaltet.");
+  if (termsStored) {
+    $("terms").checked = true;
+    $("terms").disabled = true;
+    $("terms-note").textContent =
+      "Beta-Regeln Version " + TERMS_VERSION + " akzeptiert und gespeichert.";
+    $("terms-note").hidden = false;
+    unlockDownload();
+    refreshRedeemBtn();
+    showDialog("ok", already ? "Schon freigeschaltet" : "Einladung eingelöst",
+        text + " Der Download ist jetzt unten freigeschaltet.");
+  } else {
+    // Schon frei, aber Zustimmung fehlt noch: Download erst nach
+    // Haekchen + Speichern (siehe terms-Listener unten).
+    $("terms-note").textContent =
+      "Bitte noch die Beta-Regeln oben akzeptieren – erst dann " +
+      "wird der Download freigeschaltet und deine Zustimmung gespeichert.";
+    $("terms-note").hidden = false;
+    refreshRedeemBtn();
+    showDialog("warn", "Beta-Regeln akzeptieren",
+        text + " Bitte setze noch das Häkchen bei den Beta-Regeln, " +
+        "dann wird der Download freigeschaltet.");
+  }
 }
 
 // Code wurde schon im <head> sofort aus der Adresszeile entfernt.
@@ -419,6 +471,29 @@ if (linkCode) {
   showBanner("ok", "Code aus dem Einladungslink übernommen. Melde dich " +
     "jetzt mit Google an und tippe auf „Code einlösen“.");
 }
+async function saveTermsIfNeeded() {
+  if (!$("terms").checked || !user || !alreadyAllowed ||
+      termsStored || downloadUnlocked || !fs || !db) return;
+  $("terms").disabled = true;
+  try {
+    await acceptTerms(fs, db, user);
+    termsStored = true;
+    showSuccess(true);
+  } catch (error) {
+    $("terms").disabled = false;
+    $("terms").checked = false;
+    const st = errorState(error);
+    showBanner(st === "netzwerk" ? "warn" : "error",
+      st === "netzwerk"
+        ? "Keine Verbindung: Deine Zustimmung konnte nicht gespeichert werden. Internet prüfen und Häkchen erneut setzen. Der Download bleibt bis dahin gesperrt."
+        : "Deine Zustimmung konnte nicht gespeichert werden. Bitte Häkchen erneut setzen oder später versuchen. Der Download bleibt bis dahin gesperrt.");
+    refreshRedeemBtn();
+  }
+}
+$("terms").addEventListener("change", async () => {
+  refreshRedeemBtn();
+  await saveTermsIfNeeded();
+});
 $("code").addEventListener("input", (e) => {
   e.target.value = formatCode(normalizeCode(e.target.value));
   refreshRedeemBtn();
@@ -491,8 +566,15 @@ if (!FIREBASE_READY) {
       setUser(u);
       if (!u || downloadUnlocked) return;
       try {
-        // Konto schon eingeladen? Dann Download direkt frei, kein Code nötig.
-        if (await isAllowed(fs, db, u.uid)) showSuccess(true);
+        // Konto schon eingeladen? Kein Code nötig – Download aber
+        // erst mit gespeicherter Zustimmung zu den Beta-Regeln.
+        const info = await allowedInfo(fs, db, u.uid);
+        if (info) {
+          alreadyAllowed = true;
+          termsStored = termsAcceptedCurrent(info);
+          showSuccess(true);
+          await saveTermsIfNeeded();
+        }
       } catch (error) {
         // Fail closed: Download bleibt gesperrt, Grund ehrlich zeigen.
         const st = errorState(error);
@@ -516,10 +598,22 @@ if (!FIREBASE_READY) {
       const btn = $("redeem-btn");
       btn.disabled = true;
       btn.textContent = "Wird geprüft …";
-      const { state } = await redeemInvite(fs, db, user, $("code").value);
+      const { state } = await redeemInvite(fs, db, user, $("code").value,
+        undefined, $("terms").checked);
       btn.textContent = "Code einlösen";
-      if (state === "ok") showSuccess(false);
-      else if (state === "schon-frei") showSuccess(true);
+      if (state === "ok") { termsStored = true; showSuccess(false); }
+      else if (state === "schon-frei") {
+        alreadyAllowed = true;
+        try {
+          const info = await allowedInfo(fs, db, user.uid);
+          termsStored = termsAcceptedCurrent(info);
+        } catch (_) { termsStored = false; }
+        showSuccess(true);
+      } else if (state === "regeln-nicht-akzeptiert") {
+        showBanner("warn", "Bitte erst die Beta-Regeln lesen und " +
+          "das Häkchen setzen. Dein Code wurde nicht verbraucht.");
+        refreshRedeemBtn();
+      }
       else { showInviteError(state); refreshRedeemBtn(); }
     });
   } catch (error) {
