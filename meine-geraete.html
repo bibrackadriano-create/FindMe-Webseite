@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>FindMe – Meine Geräte</title>
@@ -849,5 +849,10 @@ if (demoMode) {
   initFirebaseAuth();
 }
 </script>
+<style>/* Feste Ansicht: kein Rauszoomen / kein seitliches Verschieben (soweit Browser erlaubt) */
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y}
+body{position:relative}
+img,video,canvas,svg{max-width:100%}
+</style>
 </body>
 </html>

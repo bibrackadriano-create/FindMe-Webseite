@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FindMe – Deine Geräte. Immer im Blick. | Private Beta</title>
 <meta name="description" content="FindMe ist die private Beta-App, mit der du deine eigenen Android-Geräte auf der Karte siehst, klingeln lässt und wiederfindest. Beta-Vorabversion jetzt für eingeladene Tester, offizieller Beta-Start: Freitag, 25. Dezember 2026.">
 <meta name="theme-color" content="#071018">
@@ -400,5 +400,59 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     });
 })();
 </script>
+<style>
+/* Responsive-Fix Handy/Tablet/Zoom: nichts abgeschnitten */
+html,body{max-width:100%;overflow-x:clip}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.wrap{width:min(1120px,calc(100% - 32px))}
+.badge{max-width:100%;flex-wrap:wrap;justify-content:center;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+.btn{max-width:100%;white-space:normal;text-align:center;line-height:1.3;overflow-wrap:anywhere}
+.hero-cta .btn{flex:1 1 260px;max-width:420px}
+.grid,.honest{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.card,.step,details,footer,.download{min-width:0;overflow-wrap:anywhere}
+footer{margin-bottom:calc(28px + env(safe-area-inset-bottom));padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+.to-top{right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+  .wrap{width:calc(100% - 24px)}
+  header{top:8px;margin-top:8px}
+  .nav{padding:9px 11px;gap:8px}
+  .nav .brand{font-size:1.02rem;min-width:0}
+  .nav .brand img{width:36px;height:36px;border-radius:12px}
+  .nav-cta{padding:9px 14px!important;white-space:nowrap}
+  .hero{padding:44px 0 28px}
+  .hero-icon{width:104px;height:104px;border-radius:30px;margin-top:26px}
+  h1{font-size:clamp(2.35rem,13vw,3.4rem)}
+  .hero p.lead{font-size:1.04rem}
+  .hero-cta{gap:11px;margin-top:28px}
+  .hero-cta .btn{flex-basis:100%;max-width:100%;padding:16px 18px}
+  .stage{margin-top:42px}
+  .phone{width:min(340px,100%)}
+  section{padding:54px 0 4px}
+  .card{padding:24px 20px}
+  .step{gap:14px;padding:22px 18px}
+  .step .num{width:46px;height:46px;font-size:1.12rem}
+  .download{padding:38px 20px}
+  .download .btn{width:100%;padding:17px 18px}
+  details{padding:4px 18px}
+  footer{padding:36px 20px calc(40px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .badge{font-size:.84rem;padding:8px 12px}
+  h1{font-size:2.25rem}
+  .chip{font-size:.76rem;padding:7px 10px}
+  .screen-actions{gap:8px;padding-inline:10px}
+  .act{padding:12px 6px;font-size:.92rem}
+  .step{flex-direction:column;gap:12px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .wrap{width:calc(100% - 48px)}
+  .hero{padding-top:56px}
+}
+</style>
+<style>/* Feste Ansicht: kein Rauszoomen / kein seitliches Verschieben (soweit Browser erlaubt) */
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y}
+body{position:relative}
+img,video,canvas,svg{max-width:100%}
+</style>
 </body>
 </html>
