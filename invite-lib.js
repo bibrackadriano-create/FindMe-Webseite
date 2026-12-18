@@ -1,4 +1,4 @@
-// FindMe Einladungs-Codes – gemeinsame Logik (Entwurf, nicht veröffentlicht)
+// FindMe Einladungs-Codes – gemeinsame Logik
 //
 // Sicherheit in Kürze:
 // - Der Code selbst wird NIE gespeichert. In Firestore liegt nur sein
@@ -123,11 +123,20 @@ export async function createInvite(fs, db, { days = 7, boundEmail = "", note = "
 
 // Einlösen: Transaktion, damit der Code garantiert nur einmal geht,
 // auch wenn zwei Leute ihn gleichzeitig eingeben.
-export async function redeemInvite(fs, db, user, codeInput) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Frisch erstellter Code kann serverseitig noch unterwegs sein
+// (App-Speicherung). Fehlendes Dokument deshalb kurz erneut
+// pruefen statt sofort "ungueltig"; echter falscher Code bleibt
+// nach den Versuchen ungueltig und wird nie verbraucht.
+export const REDEEM_RETRY_DELAYS_MS = [3000, 5000, 8000];
+
+export async function redeemInvite(fs, db, user, codeInput,
+                                   retryDelaysMs = REDEEM_RETRY_DELAYS_MS) {
   if (!isCodeShape(codeInput)) return { state: "ungueltig" };
   const codeHash = await hashCode(codeInput);
   const inviteRef = fs.doc(db, "betaInvites", codeHash);
   const allowedRef = fs.doc(db, "allowedUsers", user.uid);
+  for (let attempt = 0; ; attempt++) {
   try {
     const result = await fs.runTransaction(db, async (tx) => {
       const [inviteSnap, allowedSnap] = await Promise.all([
@@ -149,10 +158,13 @@ export async function redeemInvite(fs, db, user, codeInput) {
       });
       return { state: "ok" };
     });
-    return result;
+    if (result.state !== "ungueltig"
+        || attempt >= retryDelaysMs.length) return result;
+    await sleep(retryDelaysMs[attempt]);
   } catch (error) {
     // Netzwerk / Berechtigung / ungültig ehrlich unterscheiden.
     return { state: errorState(error), errorCode: error?.code || "" };
+  }
   }
 }
 
