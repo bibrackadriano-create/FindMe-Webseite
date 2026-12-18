@@ -129,6 +129,7 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
       <a href="#installation">Installation</a>
       <a href="#sicherheit">Sicherheit</a>
       <a href="#fragen">Fragen</a>
+      <a href="meine-geraete.html">Meine Geräte</a>
       <a class="nav-cta" href="#download">Download</a>
     </nav>
   </div>
@@ -141,10 +142,10 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
     <h1>Deine Geräte.<br><span class="grad">Immer im Blick.</span></h1>
     <p class="lead">FindMe zeigt deine eigenen Android-Geräte auf einer Karte. Klingeln lassen, Akku prüfen, Route öffnen – fertig. Kein Suchen, kein Stress.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#download">⬇&nbsp; FindMe herunterladen</a>
-      <a class="btn btn-ghost" href="#funktionen">Was kann die App?</a>
+      <a class="btn btn-primary" href="meine-geraete.html">📍&nbsp; Meine Geräte sehen</a>
+      <a class="btn btn-ghost" href="#download">⬇&nbsp; Android-App herunterladen</a>
     </div>
-    <p class="hero-note">Aktuelle Version: <strong id="version-hero">1.22</strong> · Android · kostenlos · nur für Beta-Nutzer</p>
+    <p class="hero-note">Aktuelle Version: <strong id="version-hero">2.1</strong> · Android-App plus Geräte-Ansicht im Browser · kostenlos · nur für Beta-Nutzer</p>
 
     <div class="stage" aria-hidden="true">
       <div class="radar"><span></span><span></span><span></span><span></span></div>
@@ -245,6 +246,18 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     </div>
   </section>
 
+  <section id="browser">
+    <p class="kicker reveal">Auch auf dem iPhone</p>
+    <h2 class="reveal" style="--d:.06s">Android-Geräte sehen.<br>Direkt im Browser.</h2>
+    <p class="sub reveal" style="--d:.12s">Du hast ein iPhone, aber ein Android-Handy oder Tablet mit FindMe? Melde dich auf der Geräte-Seite mit demselben Google-Konto an und sieh deine Geräte auf der Karte.</p>
+    <div class="grid">
+      <article class="card glass reveal"><div class="ic">🔑</div><h3>Google-Anmeldung Pflicht</h3><p>Ohne Anmeldung wird kein Gerät gezeigt. Du siehst nur Geräte deines Kontos und ausdrücklich mit deiner Familie geteilte Geräte.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic">📍</div><h3>Karte, Akku &amp; Route</h3><p>Standort, Akku, zuletzt gesehen und Route öffnen – auch unterwegs auf dem iPhone.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic">📱</div><h3>Klare Einschränkung</h3><p>Klingeln, Foto und Sperren gehen nur in der Android-App. Die Webseite ist eine sichere Ansicht zum Finden.</p></article>
+    </div>
+    <div class="hero-cta reveal" style="--d:.18s"><a class="btn btn-primary" href="meine-geraete.html">📍&nbsp; Meine Geräte sehen</a></div>
+  </section>
+
   <section id="installation">
     <p class="kicker reveal">Installation</p>
     <h2 class="reveal" style="--d:.06s">In wenigen Minuten<br>startklar.</h2>
@@ -268,7 +281,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       <h3>Private Beta – sei dabei!</h3>
       <p>Die Beta startet am <strong>Freitag, 25. Dezember 2026</strong>. Lade die aktuelle Version herunter und installiere sie wie oben beschrieben.</p>
       <a class="btn btn-primary" href="https://raw.githubusercontent.com/bibrackadriano-create/FindMe-Updates/main/FindMe.apk" download>⬇&nbsp; FindMe.apk herunterladen</a>
-      <p class="version-line">Aktuelle Version: <strong id="version-download">1.22</strong> <span id="version-state">(wird geprüft …)</span></p>
+      <p class="version-line">Aktuelle Version: <strong id="version-download">2.1</strong> <span id="version-state">(wird geprüft …)</span></p>
       <ul class="changes" id="changes" hidden></ul>
       <p class="version-line">Kostenlos · keine Zahlungsmethode · Updates danach direkt in der App</p>
     </div>
@@ -298,6 +311,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       <details class="glass reveal"><summary>Kann jemand heimlich mein Handy orten?</summary><p>Nein. Standort-Teilen muss auf jedem Gerät selbst eingeschaltet werden, ist immer mit einer sichtbaren Meldung verbunden und kann jederzeit gestoppt werden. Foto und Ton brauchen zusätzlich eine Erlaubnis auf dem Zielgerät.</p></details>
       <details class="glass reveal"><summary>Was sieht meine Familie?</summary><p>Nur Geräte, die du ausdrücklich mit der Familie teilst – auf Wunsch nur für eine begrenzte Zeit. Klingeln, Foto und Verlauf fremder Geräte gehen in der Familie nicht.</p></details>
       <details class="glass reveal"><summary>Was ist, wenn das Handy aus oder offline ist?</summary><p>Dann kann es keinen neuen Standort senden. Du siehst den zuletzt bekannten Standort mit Zeitangabe.</p></details>
+      <details class="glass reveal"><summary>Ich habe ein iPhone. Kann ich meine Android-Geräte sehen?</summary><p>Ja. Öffne <strong>„Meine Geräte sehen“</strong> und melde dich mit demselben Google-Konto an wie in der Android-App. Du siehst Karte, Akku, zuletzt gesehen und Route. Klingeln, Foto und Sperren bleiben der Android-App vorbehalten.</p></details>
       <details class="glass reveal"><summary>Ich habe einen Fehler gefunden. Was nun?</summary><p>Nutze den Feedback-Knopf in den Einstellungen der App. Der Bericht enthält App-Version und Gerätemodell, aber <strong>keinen Standort</strong>. Sende ihn bitte an Adriano – so wird die Beta besser.</p></details>
     </div>
   </section>
