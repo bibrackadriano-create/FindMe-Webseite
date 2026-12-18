@@ -2,30 +2,30 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FindMe – Deine Geräte. Immer im Blick. | Private Beta</title>
 <meta name="description" content="FindMe ist die private Beta-App, mit der du deine eigenen Android-Geräte auf der Karte siehst, klingeln lässt und wiederfindest. Beta-Vorabversion jetzt für eingeladene Tester, offizieller Beta-Start: Freitag, 25. Dezember 2026.">
-<meta name="theme-color" content="#071018">
+<meta name="theme-color" content="#0a0c10">
 <link rel="icon" type="image/png" href="FindMe-App-Icon.png">
 <style>
 :root{
-  --bg:#071018; --bg2:#0b1826; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085);
-  --line:rgba(255,255,255,.11); --text:#f4f8fb; --muted:#a9bccb; --soft:#7f96a9;
-  --green:#39d6a4; --green2:#1fae83; --blue:#57b8ff; --amber:#ffbe55; --red:#ff7a7a;
+  --bg:#0a0c10; --bg2:#10131a; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085);
+  --line:rgba(255,255,255,.11); --text:#e8eaee; --muted:#9aa1ad; --soft:#7c8593;
+  --green:#8fb8c9; --green2:#6f9db3; --blue:#9aa1ad; --amber:#ffbe55; --red:#ff7a7a;
   --radius:30px; --ease:cubic-bezier(.22,1,.36,1); --ease-soft:cubic-bezier(.33,1,.68,1);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;overflow-x:hidden}
-::selection{background:rgba(57,214,164,.35)}
+::selection{background:rgba(143,184,201,.35)}
 a{color:inherit}
 img{max-width:100%;display:block}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 .glass{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09)}
 
 /* Hintergrund-Licht */
-.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(900px 600px at 85% -10%,rgba(57,214,164,.16),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(87,184,255,.13),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg))}
-.aurora::after{content:"";position:absolute;inset:-40%;background:radial-gradient(600px 400px at 60% 40%,rgba(57,214,164,.07),transparent 65%);animation:drift 26s var(--ease-soft) infinite alternate}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(900px 600px at 85% -10%,rgba(143,184,201,.16),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(154,161,173,.13),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg))}
+.aurora::after{content:"";position:absolute;inset:-40%;background:radial-gradient(600px 400px at 60% 40%,rgba(143,184,201,.07),transparent 65%);animation:drift 26s var(--ease-soft) infinite alternate}
 @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
 
 /* Kopfleiste */
@@ -43,13 +43,13 @@ header{position:sticky;top:14px;z-index:50;margin-top:14px}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:800;border-radius:999px;padding:16px 28px;border:1px solid transparent;cursor:pointer;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease),background .45s var(--ease);will-change:transform}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.965);transition-duration:.12s}
-.btn-primary{background:linear-gradient(150deg,#4fe3b4,var(--green2));color:#04231a;box-shadow:0 16px 38px rgba(57,214,164,.32)}
-.btn-primary:hover{box-shadow:0 22px 48px rgba(57,214,164,.42)}
+.btn-primary{background:linear-gradient(150deg,#a8c8d8,var(--green2));color:#0d141d;box-shadow:0 16px 38px rgba(143,184,201,.32)}
+.btn-primary:hover{box-shadow:0 22px 48px rgba(143,184,201,.42)}
 .btn-ghost{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--text)}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
 .btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);pointer-events:none;animation:ripple .7s var(--ease) forwards}
 @keyframes ripple{to{transform:scale(3.2);opacity:0}}
-.nav-cta{padding:11px 20px!important;background:linear-gradient(150deg,#4fe3b4,var(--green2));color:#04231a!important}
+.nav-cta{padding:11px 20px!important;background:linear-gradient(150deg,#a8c8d8,var(--green2));color:#0d141d!important}
 
 /* Einblenden beim Scrollen */
 .reveal{opacity:0;transform:translateY(34px) scale(.985);transition:opacity .95s var(--ease),transform .95s var(--ease);transition-delay:var(--d,0s)}
@@ -57,14 +57,14 @@ header{position:sticky;top:14px;z-index:50;margin-top:14px}
 
 /* Startbereich */
 .hero{padding:72px 0 40px;text-align:center;position:relative}
-.badge{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;font-weight:700;font-size:.92rem;color:#b9f3de;background:rgba(57,214,164,.12);border:1px solid rgba(57,214,164,.35);animation:rise 1s var(--ease) both}
-.badge .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(57,214,164,.55);animation:pulse 2.4s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(57,214,164,0)}100%{box-shadow:0 0 0 0 rgba(57,214,164,0)}}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;font-weight:700;font-size:.92rem;color:#cfe0e9;background:rgba(143,184,201,.12);border:1px solid rgba(143,184,201,.35);animation:rise 1s var(--ease) both}
+.badge .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(143,184,201,.55);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(143,184,201,0)}100%{box-shadow:0 0 0 0 rgba(143,184,201,0)}}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .hero-icon{width:132px;height:132px;margin:34px auto 8px;border-radius:38px;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);animation:rise 1.1s var(--ease) .08s both,floaty 7s var(--ease-soft) 1.3s infinite alternate}
 @keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-10px)}}
 h1{font-size:clamp(2.9rem,9vw,5.6rem);line-height:1.02;letter-spacing:-.035em;font-weight:900;animation:rise 1.1s var(--ease) .16s both}
-h1 .grad{background:linear-gradient(95deg,#7df0c6,var(--green) 45%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .grad{background:linear-gradient(95deg,#c3d9e4,var(--green) 45%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.lead{max-width:680px;margin:22px auto 0;color:var(--muted);font-size:clamp(1.08rem,2.6vw,1.3rem);animation:rise 1.1s var(--ease) .26s both}
 .hero-cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:36px;animation:rise 1.1s var(--ease) .38s both}
 .hero-note{margin-top:18px;color:var(--soft);font-size:.95rem;animation:rise 1.1s var(--ease) .48s both}
@@ -73,33 +73,33 @@ h1 .grad{background:linear-gradient(95deg,#7df0c6,var(--green) 45%,var(--blue));
 /* Radar + Handy */
 .stage{position:relative;margin:64px auto 10px;max-width:920px;animation:rise 1.2s var(--ease) .55s both}
 .radar{position:absolute;left:50%;top:46%;width:min(760px,130vw);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
-.radar span{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(57,214,164,.28);animation:radar 5.2s var(--ease-soft) infinite}
+.radar span{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(143,184,201,.28);animation:radar 5.2s var(--ease-soft) infinite}
 .radar span:nth-child(2){animation-delay:1.3s}.radar span:nth-child(3){animation-delay:2.6s}.radar span:nth-child(4){animation-delay:3.9s}
 @keyframes radar{0%{transform:scale(.16);opacity:.95}100%{transform:scale(1);opacity:0}}
 .phone{position:relative;width:min(340px,86vw);margin-inline:auto;border-radius:52px;padding:14px;background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:0 50px 110px rgba(0,0,0,.55);backdrop-filter:blur(20px)}
-.screen{border-radius:40px;overflow:hidden;background:linear-gradient(180deg,#0d1d2e,#08131f);text-align:left}
+.screen{border-radius:40px;overflow:hidden;background:linear-gradient(180deg,#12151c,#0a0c10);text-align:left}
 .screen-head{padding:22px 22px 14px;display:flex;align-items:center;gap:12px}
 .screen-head img{width:44px;height:44px;border-radius:14px}
 .screen-head b{font-size:1.12rem;letter-spacing:-.01em}
 .screen-head small{display:block;color:var(--green);font-weight:700}
-.map{position:relative;height:270px;margin:4px 14px;border-radius:28px;overflow:hidden;background:radial-gradient(240px 160px at 70% 20%,rgba(57,214,164,.22),transparent 65%),radial-gradient(220px 180px at 18% 85%,rgba(87,184,255,.2),transparent 65%),linear-gradient(160deg,#10263c,#0a1a2b)}
+.map{position:relative;height:270px;margin:4px 14px;border-radius:28px;overflow:hidden;background:radial-gradient(240px 160px at 70% 20%,rgba(143,184,201,.22),transparent 65%),radial-gradient(220px 180px at 18% 85%,rgba(154,161,173,.2),transparent 65%),linear-gradient(160deg,#171b23,#10131a)}
 .map::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px)}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .route{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-dasharray:7 9;animation:dash 1.6s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-32}}
-.pin{position:absolute;width:46px;height:46px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:linear-gradient(150deg,#5fe8ba,var(--green2));display:grid;place-items:center;box-shadow:0 14px 30px rgba(0,0,0,.45);animation:bob 3.4s var(--ease-soft) infinite alternate}
-.pin i{width:17px;height:17px;border-radius:50%;background:#06251b}
+.pin{position:absolute;width:46px;height:46px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:linear-gradient(150deg,#a8c8d8,var(--green2));display:grid;place-items:center;box-shadow:0 14px 30px rgba(0,0,0,.45);animation:bob 3.4s var(--ease-soft) infinite alternate}
+.pin i{width:17px;height:17px;border-radius:50%;background:#0d141d}
 @keyframes bob{from{translate:0 0}to{translate:0 -9px}}
-.pin-a{right:17%;top:13%}.pin-b{left:14%;bottom:16%;background:linear-gradient(150deg,#8fd2ff,#2f8fe0);animation-delay:1.1s}
-.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(7,18,29,.82);border:1px solid var(--line);font-weight:700;font-size:.86rem;backdrop-filter:blur(10px)}
+.pin-a{right:17%;top:13%}.pin-b{left:14%;bottom:16%;background:linear-gradient(150deg,#c3d9e4,#6f9db3);animation-delay:1.1s}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(10,12,16,.85);border:1px solid var(--line);font-weight:700;font-size:.86rem;backdrop-filter:blur(10px)}
 .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
 .chip-a{right:8%;top:44%}.chip-b{left:6%;top:12%}
 .screen-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 14px 8px}
 .act{border-radius:22px;padding:15px 10px;text-align:center;font-weight:800;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:transform .4s var(--ease),background .4s var(--ease)}
-.act:active{transform:scale(.95);background:rgba(57,214,164,.16)}
-.act span{display:block;font-size:1.35rem;margin-bottom:3px}
+.act:active{transform:scale(.95);background:rgba(143,184,201,.16)}
+.act span{display:grid;place-items:center;margin-bottom:3px;color:var(--green)}
 .screen-foot{padding:8px 22px 22px;color:var(--soft);font-size:.9rem;text-align:center}
-.float-icon{position:absolute;width:74px;height:74px;border-radius:26px;display:grid;place-items:center;font-size:1.9rem;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 24px 50px rgba(0,0,0,.4);animation:floaty 6s var(--ease-soft) infinite alternate}
+.float-icon{position:absolute;width:74px;height:74px;border-radius:50%;color:var(--green);display:grid;place-items:center;font-size:1.9rem;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 24px 50px rgba(0,0,0,.4);animation:floaty 6s var(--ease-soft) infinite alternate}
 .fi-1{left:2%;top:16%}.fi-2{right:2%;top:26%;animation-delay:1.2s}.fi-3{left:7%;bottom:9%;animation-delay:2s}.fi-4{right:7%;bottom:15%;animation-delay:.6s}
 @media(max-width:760px){.float-icon{display:none}}
 
@@ -110,12 +110,16 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
 .sub{max-width:700px;margin:16px auto 0;text-align:center;color:var(--muted);font-size:1.08rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:46px}
 .card{padding:30px 26px;transition:transform .55s var(--ease),background .55s var(--ease),border-color .55s var(--ease)}
-.card:hover{transform:translateY(-7px);background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.06));border-color:rgba(57,214,164,.4)}
+.card:hover{transform:translateY(-7px);background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.06));border-color:rgba(143,184,201,.4)}
 .card:active{transform:scale(.98)}
-.card .ic{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;font-size:1.8rem;background:rgba(57,214,164,.13);border:1px solid rgba(57,214,164,.3);margin-bottom:18px;transition:transform .55s var(--ease)}
+.card .ic{width:64px;height:64px;border-radius:50%;color:var(--green);display:grid;place-items:center;font-size:1.8rem;background:rgba(143,184,201,.13);border:1px solid rgba(143,184,201,.3);margin-bottom:18px;transition:transform .55s var(--ease)}
 .card:hover .ic{transform:scale(1.1) rotate(-4deg)}
 .card h3{font-size:1.22rem;letter-spacing:-.015em;margin-bottom:8px}
 .card p{color:var(--muted)}
+.btn svg{width:21px;height:21px;flex:none}
+.card .ic svg{width:30px;height:30px}
+.float-icon svg{width:32px;height:32px}
+.act span svg{width:25px;height:25px}
 </style>
 </head>
 <body>
@@ -142,17 +146,17 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
     <h1>Deine Geräte.<br><span class="grad">Immer im Blick.</span></h1>
     <p class="lead">FindMe zeigt deine eigenen Android-Geräte auf einer Karte. Klingeln lassen, Akku prüfen, Route öffnen – fertig. Kein Suchen, kein Stress.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="meine-geraete.html">📍&nbsp; Meine Geräte sehen</a>
-      <a class="btn btn-ghost" href="#download">⬇&nbsp; Android-App herunterladen</a>
+      <a class="btn btn-primary" href="meine-geraete.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg>Meine Geräte sehen</a>
+      <a class="btn btn-ghost" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4.5 20h15"/></svg>Android-App herunterladen</a>
     </div>
     <p class="hero-note">Aktuelle Version: <strong id="version-hero">2.3</strong> · Android-App plus Geräte-Ansicht im Browser · kostenlos · Vorab-Version für eingeladene Tester</p>
 
     <div class="stage" aria-hidden="true">
       <div class="radar"><span></span><span></span><span></span><span></span></div>
-      <div class="float-icon fi-1">🔔</div>
-      <div class="float-icon fi-2">🔋</div>
-      <div class="float-icon fi-3">📷</div>
-      <div class="float-icon fi-4">🧭</div>
+      <div class="float-icon fi-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></div>
+      <div class="float-icon fi-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="17" height="8" rx="2.5"/><path d="M22 11v2M6 11v2M10 11v2"/></svg></div>
+      <div class="float-icon fi-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+      <div class="float-icon fi-4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div>
       <div class="phone">
         <div class="screen">
           <div class="screen-head">
@@ -169,10 +173,10 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
             <div class="pin pin-b"><i></i></div>
           </div>
           <div class="screen-actions">
-            <div class="act"><span>🔔</span>Klingeln</div>
-            <div class="act"><span>🧭</span>Route</div>
-            <div class="act"><span>📷</span>Foto</div>
-            <div class="act"><span>🕘</span>Verlauf</div>
+            <div class="act"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>Klingeln</div>
+            <div class="act"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>Route</div>
+            <div class="act"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></span>Foto</div>
+            <div class="act"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a8 8 0 1 1-1 6"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></span>Verlauf</div>
           </div>
           <p class="screen-foot">Standort nur mit deiner Einwilligung</p>
         </div>
@@ -183,15 +187,15 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
 <style>
 .steps{display:grid;gap:16px;margin-top:46px;max-width:820px;margin-inline:auto}
 .step{display:flex;gap:20px;padding:28px;align-items:flex-start;transition:transform .55s var(--ease),border-color .55s var(--ease)}
-.step:hover{transform:translateY(-4px);border-color:rgba(57,214,164,.4)}
-.step .num{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.3rem;color:#04231a;background:linear-gradient(150deg,#5fe8ba,var(--green2));box-shadow:0 12px 28px rgba(57,214,164,.3)}
+.step:hover{transform:translateY(-4px);border-color:rgba(143,184,201,.4)}
+.step .num{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.3rem;color:#0d141d;background:linear-gradient(150deg,#a8c8d8,var(--green2));box-shadow:0 12px 28px rgba(143,184,201,.3)}
 .step h3{font-size:1.25rem;margin-bottom:6px;letter-spacing:-.015em}
 .step p{color:var(--muted)}
 .step p strong{color:var(--text)}
 .warn{border-color:rgba(255,190,85,.45)!important;background:linear-gradient(160deg,rgba(255,190,85,.12),rgba(255,255,255,.04))}
 .warn .num{background:linear-gradient(150deg,#ffd88a,#f0a63c);box-shadow:0 12px 28px rgba(255,190,85,.28)}
 .download{margin-top:46px;padding:52px 30px;text-align:center;position:relative;overflow:hidden}
-.download::before{content:"";position:absolute;inset:-60%;background:radial-gradient(420px 300px at 50% 0%,rgba(57,214,164,.22),transparent 65%);pointer-events:none}
+.download::before{content:"";position:absolute;inset:-60%;background:radial-gradient(420px 300px at 50% 0%,rgba(143,184,201,.22),transparent 65%);pointer-events:none}
 .download img{width:104px;height:104px;border-radius:32px;margin:0 auto 20px;box-shadow:0 24px 55px rgba(0,0,0,.45);position:relative}
 .download h3{font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.025em;position:relative}
 .download p{color:var(--muted);max-width:560px;margin:14px auto 0;position:relative}
@@ -201,13 +205,13 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
 .changes{max-width:560px;margin:22px auto 0;text-align:left;color:var(--muted);position:relative}
 .changes li{margin:6px 0 6px 20px}
 .honest{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:46px}
-.honest .card .ic{background:rgba(87,184,255,.12);border-color:rgba(87,184,255,.32)}
+.honest .card .ic{background:rgba(154,161,173,.12);border-color:rgba(154,161,173,.32)}
 .faq{max-width:820px;margin:46px auto 0;display:grid;gap:14px}
 details{padding:6px 26px;transition:border-color .45s var(--ease)}
-details[open]{border-color:rgba(57,214,164,.4)}
+details[open]{border-color:rgba(143,184,201,.4)}
 summary{cursor:pointer;font-weight:800;font-size:1.08rem;padding:20px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(57,214,164,.14);color:var(--green);font-size:1.35rem;transition:transform .5s var(--ease)}
+summary::after{content:"+";flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(143,184,201,.14);color:var(--green);font-size:1.35rem;transition:transform .5s var(--ease)}
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--muted);padding:0 0 24px;max-width:680px}
 details p strong{color:var(--text)}
@@ -216,7 +220,7 @@ footer img{width:64px;height:64px;border-radius:20px;margin:0 auto 16px}
 footer .big{font-size:1.5rem;font-weight:900;letter-spacing:-.02em}
 footer p{color:var(--muted);margin-top:8px}
 footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
-.to-top{position:fixed;right:20px;bottom:22px;z-index:60;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:1.3rem;background:linear-gradient(150deg,#5fe8ba,var(--green2));color:#04231a;box-shadow:0 16px 38px rgba(0,0,0,.45);opacity:0;transform:translateY(18px) scale(.9);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.to-top{position:fixed;right:20px;bottom:22px;z-index:60;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:1.3rem;background:linear-gradient(150deg,#a8c8d8,var(--green2));color:#0d141d;box-shadow:0 16px 38px rgba(0,0,0,.45);opacity:0;transform:translateY(18px) scale(.9);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .to-top.show{opacity:1;transform:none;pointer-events:auto}
 .to-top:active{transform:scale(.92)}
 @media (prefers-reduced-motion:reduce){
@@ -231,18 +235,18 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     <h2 class="reveal" style="--d:.06s">Alles Wichtige.<br>An einem Ort.</h2>
     <p class="sub reveal" style="--d:.12s">FindMe ist wie „Wo ist?“ für deine eigenen Android-Geräte – gebaut für dich, deine Familie und deine Kollegen in der privaten Beta.</p>
     <div class="grid">
-      <article class="card glass reveal"><div class="ic">🗺️</div><h3>Geräte auf der Karte</h3><p>Alle deine Geräte auf einen Blick: Standort, Akku, online oder offline und zuletzt gesehen – mit Genauigkeit in Metern.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">🔔</div><h3>Klingeln lassen</h3><p>Handy verlegt? Lass es laut klingeln, auch wenn es stumm ist – soweit Android es erlaubt. Mit Stopp-Knopf auf dem Gerät.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">🔋</div><h3>Akku &amp; Route</h3><p>Akku-Stand prüfen, Warnung bei niedrigem Akku und die Route zum Gerät direkt in Google Maps öffnen.</p></article>
-      <article class="card glass reveal"><div class="ic">🕘</div><h3>Verlauf &amp; Orte</h3><p>Wo war das Gerät? Verlauf mit Weg-Linie auf der Karte und Orte wie Zuhause oder Schule mit Ankommen- und Verlassen-Meldung.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">👨‍👩‍👧</div><h3>Familie</h3><p>Als Extra: Familie einladen und nur die Geräte teilen, die du ausdrücklich freigibst – auch nur auf Zeit. Widerruf löscht die geteilte Kopie sofort.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">📷</div><h3>Foto anfordern</h3><p>Foto mit Front- oder Rückkamera vom eigenen Gerät – nur mit Erlaubnis dort und immer mit sichtbarer Meldung. Nie heimlich.</p></article>
-      <article class="card glass reveal"><div class="ic">🎙️</div><h3>Ton-Nachricht</h3><p>Kurze Sprachnachricht aufnehmen und auf dem anderen Gerät abspielen lassen – sichtbar auf dem Zielgerät, nur mit Ton-Erlaubnis.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">🔒</div><h3>Sperren &amp; Verloren</h3><p>Nur Tastensperre mit Nachricht auf dem Sperrbildschirm, zum Beispiel deine Nummer für den Finder. Gelöscht wird nichts.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">🆘</div><h3>Notfall an die Familie</h3><p>Ein Knopf schickt deinen Standort an deine Familie in der App. Wichtig: Das ist kein Notruf – im Ernstfall immer 112 wählen.</p></article>
-      <article class="card glass reveal"><div class="ic">⬆️</div><h3>Updates in der App</h3><p>Neue Versionen kommen direkt in FindMe an: große Update-Kachel in den Einstellungen plus Benachrichtigung bei neuer Version, abschaltbar.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">📴</div><h3>Offline-Warnung</h3><p>Meldung, wenn ein Gerät lange kein Lebenszeichen sendet – einstellbar, ohne Spam. Dazu Geräte-Notizen wie „liegt meist im Auto“.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">✨</div><h3>Willkommen, Beta-Nutzer</h3><p>Beim ersten Öffnen stellt FindMe alle Funktionen in Ruhe vor – weiter geht es erst, wenn du auf „Weiter“ tippst.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div><h3>Geräte auf der Karte</h3><p>Alle deine Geräte auf einen Blick: Standort, Akku, online oder offline und zuletzt gesehen – mit Genauigkeit in Metern.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></div><h3>Klingeln lassen</h3><p>Handy verlegt? Lass es laut klingeln, auch wenn es stumm ist – soweit Android es erlaubt. Mit Stopp-Knopf auf dem Gerät.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="17" height="8" rx="2.5"/><path d="M22 11v2M6 11v2M10 11v2"/></svg></div><h3>Akku &amp; Route</h3><p>Akku-Stand prüfen, Warnung bei niedrigem Akku und die Route zum Gerät direkt in Google Maps öffnen.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a8 8 0 1 1-1 6"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div><h3>Verlauf &amp; Orte</h3><p>Wo war das Gerät? Verlauf mit Weg-Linie auf der Karte und Orte wie Zuhause oder Schule mit Ankommen- und Verlassen-Meldung.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6a5.5 5.5 0 0 1 5 5.4"/></svg></div><h3>Familie</h3><p>Als Extra: Familie einladen und nur die Geräte teilen, die du ausdrücklich freigibst – auch nur auf Zeit. Widerruf löscht die geteilte Kopie sofort.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div><h3>Foto anfordern</h3><p>Foto mit Front- oder Rückkamera vom eigenen Gerät – nur mit Erlaubnis dort und immer mit sichtbarer Meldung. Nie heimlich.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><h3>Ton-Nachricht</h3><p>Kurze Sprachnachricht aufnehmen und auf dem anderen Gerät abspielen lassen – sichtbar auf dem Zielgerät, nur mit Ton-Erlaubnis.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.4"/></svg></div><h3>Sperren &amp; Verloren</h3><p>Nur Tastensperre mit Nachricht auf dem Sperrbildschirm, zum Beispiel deine Nummer für den Finder. Gelöscht wird nichts.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><circle cx="12" cy="16.6" r=".4" fill="currentColor"/></svg></div><h3>Notfall an die Familie</h3><p>Ein Knopf schickt deinen Standort an deine Familie in der App. Wichtig: Das ist kein Notruf – im Ernstfall immer 112 wählen.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16V8"/><path d="m8 11 4-4 4 4"/></svg></div><h3>Updates in der App</h3><p>Neue Versionen kommen direkt in FindMe an: große Update-Kachel in den Einstellungen plus Benachrichtigung bei neuer Version, abschaltbar.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M5 10a10 10 0 0 1 4-2.4M12 6c2.6 0 5 1 6.8 2.7M8.5 13.5a5 5 0 0 1 5.8-.6"/><circle cx="12" cy="17.5" r=".5" fill="currentColor"/></svg></div><h3>Offline-Warnung</h3><p>Meldung, wenn ein Gerät lange kein Lebenszeichen sendet – einstellbar, ohne Spam. Dazu Geräte-Notizen wie „liegt meist im Auto“.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5L10 13 4.5 11 10 9z"/></svg></div><h3>Willkommen, Beta-Nutzer</h3><p>Beim ersten Öffnen stellt FindMe alle Funktionen in Ruhe vor – weiter geht es erst, wenn du auf „Weiter“ tippst.</p></article>
     </div>
   </section>
 
@@ -251,11 +255,11 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     <h2 class="reveal" style="--d:.06s">Android-Geräte sehen.<br>Direkt im Browser.</h2>
     <p class="sub reveal" style="--d:.12s">Du hast ein iPhone, aber ein Android-Handy oder Tablet mit FindMe? Melde dich auf der Geräte-Seite mit demselben Google-Konto an und sieh deine Geräte auf der Karte.</p>
     <div class="grid">
-      <article class="card glass reveal"><div class="ic">🔑</div><h3>Google-Anmeldung Pflicht</h3><p>Ohne Anmeldung wird kein Gerät gezeigt. Du siehst nur Geräte deines Kontos und ausdrücklich mit deiner Familie geteilte Geräte.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">📍</div><h3>Karte, Akku &amp; Route</h3><p>Standort, Akku, zuletzt gesehen und Route öffnen – auch unterwegs auf dem iPhone.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">📱</div><h3>Klare Einschränkung</h3><p>Klingeln, Foto und Sperren gehen nur in der Android-App. Die Webseite ist eine sichere Ansicht zum Finden.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg></div><h3>Google-Anmeldung Pflicht</h3><p>Ohne Anmeldung wird kein Gerät gezeigt. Du siehst nur Geräte deines Kontos und ausdrücklich mit deiner Familie geteilte Geräte.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg></div><h3>Karte, Akku &amp; Route</h3><p>Standort, Akku, zuletzt gesehen und Route öffnen – auch unterwegs auf dem iPhone.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Klare Einschränkung</h3><p>Klingeln, Foto und Sperren gehen nur in der Android-App. Die Webseite ist eine sichere Ansicht zum Finden.</p></article>
     </div>
-    <div class="hero-cta reveal" style="--d:.18s"><a class="btn btn-primary" href="meine-geraete.html">📍&nbsp; Meine Geräte sehen</a></div>
+    <div class="hero-cta reveal" style="--d:.18s"><a class="btn btn-primary" href="meine-geraete.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg>Meine Geräte sehen</a></div>
   </section>
 
   <section id="installation">
@@ -263,7 +267,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     <h2 class="reveal" style="--d:.06s">In wenigen Minuten<br>startklar.</h2>
     <p class="sub reveal" style="--d:.12s">Die Beta-Vorabversion kommt nicht aus dem Play Store, sondern als App-Datei (APK) von dieser Seite. Offizieller Beta-Start ist am 25. Dezember 2026; eingeladene Tester dürfen schon jetzt testen. So geht es Schritt für Schritt:</p>
     <div class="steps">
-      <article class="step glass reveal"><div class="num">1</div><div><h3>App herunterladen</h3><p>Tippe unten auf <strong>„Mit Zugangscode herunterladen“</strong>, melde dich mit Google an und löse deinen persönlichen Code ein. Der Code ist an deine E-Mail gebunden und geht nur einmal. Danach wird der Download frei.</p></div></article>
+      <article class="step glass reveal"><div class="num">1</div><div><h3>App herunterladen</h3><p>Tippe unten auf <strong>„Mit Zugangscode herunterladen“</strong>, melde dich mit Google an und löse deinen persönlichen Code ein. Jeder Code geht nur einmal. Wurde er an deine E-Mail gebunden, geht er nur mit genau diesem Konto. Danach wird der Download frei.</p></div></article>
       <article class="step glass reveal"><div class="num">2</div><div><h3>Installation erlauben</h3><p>Android fragt beim ersten Mal, ob Apps aus dieser Quelle installiert werden dürfen. Erlaube es für deinen Browser oder deine Dateien-App – das ist bei Apps außerhalb des Play Stores normal.</p></div></article>
       <article class="step glass warn reveal"><div class="num">!</div><div><h3>Play Protect: „Trotzdem installieren“</h3><p>Google Play Protect warnt: „Schädliche App blockiert“. Das ist die normale Warnung bei Apps von außerhalb des Play Stores. Tippe auf <strong>„Trotzdem installieren“</strong> – <strong>nicht auf „Ok“</strong>, denn „Ok“ bricht die Installation ab.</p></div></article>
       <article class="step glass reveal"><div class="num">3</div><div><h3>„Installieren“ bestätigen</h3><p>Android zeigt noch einmal „Installieren?“. Bestätigen, kurz warten, FindMe öffnen. Bei Updates bleiben deine Anmeldung und Daten erhalten.</p></div></article>
@@ -280,7 +284,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       <img src="FindMe-App-Icon.png" alt="FindMe App-Icon">
       <h3>Beta-Vorabversion – jetzt testen!</h3>
       <p>Offizieller Beta-Start ist am <strong>Freitag, 25. Dezember 2026</strong>. Eingeladene Tester lösen ihren persönlichen Zugangscode ein und können die Vorab-Version schon jetzt herunterladen.</p>
-      <a class="btn btn-primary" href="einladung.html">🔑&nbsp; Mit Zugangscode herunterladen</a>
+      <a class="btn btn-primary" href="einladung.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg>Mit Zugangscode herunterladen</a>
       <p class="version-line">Aktuelle Version: <strong id="version-download">2.3</strong> <span id="version-state">(wird geprüft …)</span></p>
       <ul class="changes" id="changes" hidden></ul>
       <p class="version-line">Kostenlos · keine Zahlungsmethode · Updates danach direkt in der App</p>
@@ -292,12 +296,12 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     <h2 class="reveal" style="--d:.06s">Ehrlich gesagt.</h2>
     <p class="sub reveal" style="--d:.12s">FindMe ist eine private Beta. Hier steht offen, was die App schützt – und wo ihre Grenzen sind.</p>
     <div class="honest">
-      <article class="card glass reveal"><div class="ic">🛡️</div><h3>Nur deine Geräte</h3><p>Du siehst nur deine eigenen Geräte. Familie sieht nur ausdrücklich geteilte Geräte. Kein heimliches Tracking – Teilen nur mit Einwilligung und sichtbarer Meldung.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">🔑</div><h3>Google-Konto ist der Schlüssel</h3><p>Anmeldung nur mit Google-Konto, kein eigenes FindMe-Passwort. Jeder nutzt sein eigenes Konto und teilt es nie.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">👁️</div><h3>Keine Ende-zu-Ende-Verschlüsselung</h3><p>Offen gesagt: Adriano als Besitzer der Datenbank kann Standorte, Fotos und Ton-Nachrichten technisch in der Firebase-Konsole sehen. Nutze FindMe nur, wenn das für dich in Ordnung ist.</p></article>
-      <article class="card glass reveal"><div class="ic">🗑️</div><h3>Deine Daten, deine Löschung</h3><p>Verlauf, Fotos und Ton-Nachrichten kannst du in der App löschen, auch das ganze Konto. Alte Daten räumt FindMe automatisch auf.</p></article>
-      <article class="card glass reveal" style="--d:.06s"><div class="ic">📴</div><h3>Geschlossene App</h3><p>Ist FindMe auf dem Zielgerät komplett geschlossen, kommen Klingeln, Foto und Ton erst beim nächsten Öffnen an und verfallen nach 10 Minuten. Echter Push bräuchte eine Zahlungsmethode – die gibt es in der Beta bewusst nicht.</p></article>
-      <article class="card glass reveal" style="--d:.12s"><div class="ic">🆘</div><h3>Notfall ist kein Notruf</h3><p>Der Notfall-Knopf informiert nur deine Familie in der App. Im Ernstfall immer die 112 wählen.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v5c0 4.6 3 8 7 10 4-2 7-5.4 7-10v-5z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg></div><h3>Nur deine Geräte</h3><p>Du siehst nur deine eigenen Geräte. Familie sieht nur ausdrücklich geteilte Geräte. Kein heimliches Tracking – Teilen nur mit Einwilligung und sichtbarer Meldung.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg></div><h3>Google-Konto ist der Schlüssel</h3><p>Anmeldung nur mit Google-Konto, kein eigenes FindMe-Passwort. Jeder nutzt sein eigenes Konto und teilt es nie.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Keine Ende-zu-Ende-Verschlüsselung</h3><p>Offen gesagt: Der Betreiber als Besitzer der Datenbank kann Standorte, Fotos und Ton-Nachrichten technisch in der Firebase-Konsole sehen. Nutze FindMe nur, wenn das für dich in Ordnung ist.</p></article>
+      <article class="card glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></div><h3>Deine Daten, deine Löschung</h3><p>Verlauf, Fotos und Ton-Nachrichten kannst du in der App löschen, auch das ganze Konto. Alte Daten räumt FindMe automatisch auf.</p></article>
+      <article class="card glass reveal" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M5 10a10 10 0 0 1 4-2.4M12 6c2.6 0 5 1 6.8 2.7M8.5 13.5a5 5 0 0 1 5.8-.6"/><circle cx="12" cy="17.5" r=".5" fill="currentColor"/></svg></div><h3>Geschlossene App</h3><p>Ist FindMe auf dem Zielgerät komplett geschlossen, kommen Klingeln, Foto und Ton erst beim nächsten Öffnen an und verfallen nach 10 Minuten. Echter Push bräuchte eine Zahlungsmethode – die gibt es in der Beta bewusst nicht.</p></article>
+      <article class="card glass reveal" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><circle cx="12" cy="16.6" r=".4" fill="currentColor"/></svg></div><h3>Notfall ist kein Notruf</h3><p>Der Notfall-Knopf informiert nur deine Familie in der App. Im Ernstfall immer die 112 wählen.</p></article>
     </div>
   </section>
 
@@ -312,7 +316,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       <details class="glass reveal"><summary>Was sieht meine Familie?</summary><p>Nur Geräte, die du ausdrücklich mit der Familie teilst – auf Wunsch nur für eine begrenzte Zeit. Klingeln, Foto und Verlauf fremder Geräte gehen in der Familie nicht.</p></details>
       <details class="glass reveal"><summary>Was ist, wenn das Handy aus oder offline ist?</summary><p>Dann kann es keinen neuen Standort senden. Du siehst den zuletzt bekannten Standort mit Zeitangabe.</p></details>
       <details class="glass reveal"><summary>Ich habe ein iPhone. Kann ich meine Android-Geräte sehen?</summary><p>Ja. Öffne <strong>„Meine Geräte sehen“</strong> und melde dich mit demselben Google-Konto an wie in der Android-App. Du siehst Karte, Akku, zuletzt gesehen und Route. Klingeln, Foto und Sperren bleiben der Android-App vorbehalten.</p></details>
-      <details class="glass reveal"><summary>Ich habe einen Fehler gefunden. Was nun?</summary><p>Nutze den Feedback-Knopf in den Einstellungen der App. Der Bericht enthält App-Version und Gerätemodell, aber <strong>keinen Standort</strong>. Sende ihn bitte an Adriano – so wird die Beta besser.</p></details>
+      <details class="glass reveal"><summary>Ich habe einen Fehler gefunden. Was nun?</summary><p>Nutze den Feedback-Knopf in den Einstellungen der App. Der Bericht enthält App-Version und Gerätemodell, aber <strong>keinen Standort</strong>. Sende ihn bitte über den Feedback-Knopf – so wird die Beta besser.</p></details>
     </div>
   </section>
 
@@ -320,7 +324,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     <img src="FindMe-App-Icon.png" alt="FindMe App-Icon">
     <p class="big">Herzlich willkommen, Beta-Nutzer</p>
     <p>Beta-Vorabversion jetzt testen · offizieller Start: 25. Dezember 2026</p>
-    <p class="small">FindMe ist noch in der Beta. Dein Feedback hilft, die App besser zu machen.<br>Diese Seite nutzt keine Tracker und keine fremden Dienste.</p>
+    <p class="small">FindMe ist noch in der Beta. Dein Feedback hilft, die App besser zu machen.<br>Diese Seite nutzt keine Werbe-Tracker. Ehrlich: Für Google-Anmeldung und Gerätedaten nutzt FindMe Google/Firebase, für Karten OpenStreetMap und Esri-Satellitenbilder, für Versionsprüfung und Download einen Update-Server.</p>
   </footer>
 </main>
 
@@ -375,7 +379,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
     });
   }, { passive: true });
 
-  /* Aktuelle Version von GitHub anzeigen (ohne fremde Dienste) */
+  /* Aktuelle Version vom Update-Server anzeigen */
   var versionUrl = "https://raw.githubusercontent.com/bibrackadriano-create/FindMe-Updates/main/updates/version.json";
   fetch(versionUrl + "?t=" + Date.now(), { cache: "no-store" })
     .then(function(res){ if (!res.ok) throw new Error(res.status); return res.json(); })
@@ -383,7 +387,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       if (!data || !data.version) throw new Error("keine Version");
       document.getElementById("version-hero").textContent = data.version;
       document.getElementById("version-download").textContent = data.version;
-      document.getElementById("version-state").textContent = "(gerade von GitHub geprüft)";
+      document.getElementById("version-state").textContent = "(gerade geprüft)";
       if (Array.isArray(data.changes) && data.changes.length) {
         var list = document.getElementById("changes");
         list.innerHTML = "";
@@ -449,8 +453,8 @@ footer{margin-bottom:calc(28px + env(safe-area-inset-bottom));padding-bottom:cal
   .hero{padding-top:56px}
 }
 </style>
-<style>/* Feste Ansicht: kein Rauszoomen / kein seitliches Verschieben (soweit Browser erlaubt) */
-html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y}
+<style>/* Zoom erlaubt (Barrierefreiheit), aber kein seitliches Überlaufen */
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 body{position:relative}
 img,video,canvas,svg{max-width:100%}
 </style>

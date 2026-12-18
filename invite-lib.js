@@ -13,6 +13,14 @@
 //   weitergegebene APK nützt Fremden deshalb nichts.
 
 export const ADMIN_EMAIL = "bibrack.adriano@gmail.com";
+// E-Mail-Vergleiche immer ohne Groß-/Kleinschreibung und Leerzeichen.
+export function normalizeEmail(email) {
+  return String(email || "").trim().toLowerCase();
+}
+export function isAdminEmail(email) {
+  return normalizeEmail(email) === normalizeEmail(ADMIN_EMAIL);
+}
+
 export const APK_URL =
   "https://raw.githubusercontent.com/bibrackadriano-create/FindMe-Updates/main/FindMe.apk";
 
@@ -58,23 +66,40 @@ export async function hashCode(input) {
 
 // Reine Zustands-Entscheidung (auch für Tests ohne Firebase).
 // invite: null | {status, expiresAtMs, boundEmail}
-// Rückgabe: "ok" | "ungueltig" | "benutzt" | "abgelaufen" | "falsches-konto"
+// Rückgabe: "ok" | "ungueltig" | "benutzt" | "widerrufen" |
+// "abgelaufen" | "falsches-konto"
 export function inviteState(invite, userEmail, nowMs) {
   if (!invite) return "ungueltig";
+  if (invite.status === "widerrufen") return "widerrufen";
   if (invite.status !== "offen") return "benutzt";
   if (invite.expiresAtMs && invite.expiresAtMs < nowMs) return "abgelaufen";
-  if (invite.boundEmail &&
-      invite.boundEmail.toLowerCase() !== String(userEmail || "").toLowerCase()) {
+  // Nur wenn eine Bindung gesetzt ist, gilt sie (Groß-/Kleinschreibung egal).
+  if (normalizeEmail(invite.boundEmail) &&
+      normalizeEmail(invite.boundEmail) !== normalizeEmail(userEmail)) {
     return "falsches-konto";
   }
   return "ok";
 }
 
+// Fehler ehrlich unterscheiden statt alles "ungültig" zu nennen.
+export function errorState(error) {
+  const code = String((error && error.code) || "");
+  if (code.includes("unavailable") || code.includes("network") ||
+      code.includes("deadline-exceeded") || code.includes("cancelled") ||
+      code.includes("aborted")) return "netzwerk";
+  if (code.includes("permission-denied") ||
+      code.includes("unauthenticated")) return "keine-berechtigung";
+  return "ungueltig";
+}
+
 export const STATE_TEXT = {
-  ungueltig: "Dieser Code ist ungültig. Prüfe die Schreibweise oder bitte Adriano um einen neuen Code.",
+  ungueltig: "Dieser Code ist ungültig. Prüfe die Schreibweise oder bitte die Person, die dich eingeladen hat, um einen neuen Code.",
   benutzt: "Dieser Code wurde schon benutzt und ist jetzt ungültig. Jeder Code geht nur einmal.",
-  abgelaufen: "Dieser Code ist abgelaufen. Bitte Adriano um einen neuen Code.",
+  widerrufen: "Dieser Code wurde widerrufen und ist jetzt ungültig. Bitte die Person, die dich eingeladen hat, um einen neuen Code.",
+  abgelaufen: "Dieser Code ist abgelaufen. Bitte die Person, die dich eingeladen hat, um einen neuen Code.",
   "falsches-konto": "Dieser Code ist für ein anderes Google-Konto gedacht. Melde dich mit dem eingeladenen Konto an.",
+  netzwerk: "Keine Verbindung zum Server. Dein Code wurde nicht verbraucht. Prüfe dein Internet und versuche es noch einmal.",
+  "keine-berechtigung": "Keine Berechtigung für diese Einladung. Prüfe, ob du mit dem eingeladenen Google-Konto angemeldet bist, oder bitte um einen neuen Code.",
 };
 
 // --- Firestore-Teil (fs = firebase-firestore Modul) ---
@@ -88,12 +113,12 @@ export async function createInvite(fs, db, { days = 7, boundEmail = "", note = "
     status: "offen",
     createdAtMs: now,
     expiresAtMs: now + days * 24 * 60 * 60 * 1000,
-    boundEmail: boundEmail.trim().toLowerCase(),
+    boundEmail: normalizeEmail(boundEmail),
     note: note.trim().slice(0, 80),
     usedByUid: "",
     usedAtMs: 0,
   });
-  return code; // Klartext existiert nur hier + in Adrianos Nachricht
+  return code; // Klartext existiert nur hier + in der Einladungs-Nachricht
 }
 
 // Einlösen: Transaktion, damit der Code garantiert nur einmal geht,
@@ -118,7 +143,7 @@ export async function redeemInvite(fs, db, user, codeInput) {
         usedAtMs: Date.now(),
       });
       tx.set(allowedRef, {
-        email: (user.email || "").toLowerCase(),
+        email: normalizeEmail(user.email),
         viaInvite: codeHash,
         allowedAtMs: Date.now(),
       });
@@ -126,8 +151,8 @@ export async function redeemInvite(fs, db, user, codeInput) {
     });
     return result;
   } catch (error) {
-    // Regeln lehnen z. B. falsches Konto / zweiten Versuch ab.
-    return { state: "ungueltig", errorCode: error?.code || "" };
+    // Netzwerk / Berechtigung / ungültig ehrlich unterscheiden.
+    return { state: errorState(error), errorCode: error?.code || "" };
   }
 }
 

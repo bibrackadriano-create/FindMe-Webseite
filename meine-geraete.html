@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>FindMe – Meine Geräte</title>
@@ -54,7 +54,7 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
 .hint{color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
 .hint.small{font-size:14px;margin:12px 0 0}
 .hint.small:empty{display:none}
-.demoBanner{border:1px solid rgba(217,180,143,.45);background:#1d1912;color:#e6d3b8;
+.noticeBanner{border:1px solid rgba(217,180,143,.45);background:#1d1912;color:#e6d3b8;
   border-radius:16px;padding:14px 16px;margin:6px 0 16px;font-size:14.5px;overflow-wrap:anywhere}
 .errorBanner{border:1px solid rgba(217,154,143,.5);background:#241512;color:#f0c9c0;
   border-radius:16px;padding:14px 16px;margin:6px 0 16px;font-size:14.5px;overflow-wrap:anywhere}
@@ -118,7 +118,6 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
 .deviceBadges{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .badge{flex:none;font-size:12px;font-weight:650;line-height:1.25;text-align:center;border-radius:999px;
   padding:3px 10px;background:var(--accent-dark);color:var(--accent);border:1px solid rgba(143,184,201,.35)}
-.badge.demo{background:#1d1912;color:var(--warn);border-color:rgba(217,180,143,.35)}
 .badge.offline{background:#232936;color:var(--muted);border-color:var(--card-edge)}
 .deviceMeta{color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
 .deviceNoteLine{color:var(--accent);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
@@ -165,7 +164,7 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
 .gateText{color:var(--muted);margin:8px 0 0;max-width:100%;text-align:center;overflow-wrap:anywhere}
 .gateText.small{font-size:14px}
 .gateCard .btn.wide{justify-content:center;text-align:center}
-.gateCard .demoBanner,.gateCard .errorBanner{text-align:left;width:100%}
+.gateCard .noticeBanner,.gateCard .errorBanner{text-align:left;width:100%}
 .splashBar{width:180px;max-width:70%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);
   overflow:hidden;margin-top:26px}
 .splashFill{height:100%;width:40%;border-radius:3px;background:var(--accent);
@@ -243,10 +242,9 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
       Android-App, um deine Geräte zu sehen – auch auf dem iPhone.
       Ohne Anmeldung zeigt FindMe keine Geräte und keine Standorte.</p>
     <button type="button" id="googleBtn" class="btn wide">Mit Google anmelden</button>
-    <div class="demoBanner" id="setupNotice" hidden>
-      <strong>Entwurf:</strong> Die Firebase-Web-Anmeldung muss noch einmal
-      eingerichtet werden. Danach funktioniert dieser Knopf mit dem echten
-      Google-Konto. Kein Geld und keine Zahlungsmethode nötig.
+    <div class="noticeBanner" id="setupNotice" hidden>
+      Die Web-Anmeldung ist noch nicht eingerichtet. Danach funktioniert
+      dieser Knopf mit dem echten Google-Konto.
     </div>
     <div class="errorBanner" id="loginError" role="alert" hidden></div>
     <p class="gateText small">Jeder nutzt sein eigenes Google-Konto. Ein Konto nie teilen.</p>
@@ -262,6 +260,39 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
     <p class="gateText">Deine Geräte auf einen Blick</p>
     <div class="splashBar" aria-hidden="true"><div class="splashFill"></div></div>
     <p class="gateText small">Wird geladen …</p>
+  </div>
+</section>
+
+<!-- Eingeladen? Ohne allowedUsers-Eintrag keine Geräte (fail closed). -->
+<section id="inviteView" class="gateScreen" aria-label="Einladung nötig" hidden>
+  <div class="gateCard">
+    <img class="gateLogo" src="FindMe-App-Icon.png" alt="" aria-hidden="true">
+    <div class="gateName">FindMe</div>
+    <h2 class="gateTitle">Einladung nötig</h2>
+    <p class="gateText">Dieses Google-Konto ist noch nicht für die private
+      FindMe-Beta freigeschaltet. Darum werden hier keine Geräte gezeigt.
+      Löse zuerst deinen persönlichen Einladungs-Code ein – danach geht es
+      mit demselben Konto hier weiter.</p>
+    <div class="errorBanner" id="inviteError" role="alert" hidden></div>
+    <a class="btn wide" href="einladung.html">Einladungs-Code einlösen</a>
+    <button type="button" id="inviteRetryBtn" class="btn ghost wide">Freischaltung erneut prüfen</button>
+    <button type="button" id="inviteSignOutBtn" class="btn ghost wide">Abmelden / anderes Konto</button>
+    <a class="btn ghost wide" href="index.html">← Zur Startseite</a>
+  </div>
+</section>
+
+<!-- Prüfung fehlgeschlagen (z. B. kein Netz): fail closed + Wiederholen -->
+<section id="accessErrorView" class="gateScreen" aria-label="Prüfung fehlgeschlagen" hidden>
+  <div class="gateCard">
+    <img class="gateLogo" src="FindMe-App-Icon.png" alt="" aria-hidden="true">
+    <div class="gateName">FindMe</div>
+    <h2 class="gateTitle">Prüfung nicht möglich</h2>
+    <p class="gateText" id="accessErrorText">Ob dein Konto freigeschaltet
+      ist, konnte gerade nicht geprüft werden. Aus Sicherheitsgründen
+      werden keine Geräte gezeigt.</p>
+    <button type="button" id="accessRetryBtn" class="btn wide">Erneut versuchen</button>
+    <button type="button" id="accessSignOutBtn" class="btn ghost wide">Abmelden / anderes Konto</button>
+    <a class="btn ghost wide" href="index.html">← Zur Startseite</a>
   </div>
 </section>
 
@@ -281,7 +312,7 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
 </header>
 
 <main id="appMain">
-  <div id="webBanner" class="demoBanner" hidden></div>
+  <div id="webBanner" class="noticeBanner" hidden></div>
   <div class="errorBanner" id="devicesError" role="alert" hidden></div>
 
   <!-- Karte -->
@@ -391,12 +422,21 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
 <script src="leaflet/leaflet.js"></script>
 <script type="module">
 import { FIREBASE_CONFIG, FIREBASE_READY } from "./firebase-config.js";
+import { isAdminEmail, errorState } from "./invite-lib.js";
 
 const $ = (id) => document.getElementById(id);
 const loginView = $("loginView"), loadingView = $("loadingView"), appShell = $("appShell");
+const inviteView = $("inviteView"), accessErrorView = $("accessErrorView");
 const googleBtn = $("googleBtn"), signOutBtn = $("signOutBtn");
-const params = new URLSearchParams(location.search);
-const demoMode = params.get("demo") === "1";
+// Alte Vorschau-Parameter aus der Adresszeile entfernen, nie auswerten.
+try {
+  const u = new URL(location.href);
+  if (u.searchParams.has("demo") || u.searchParams.has("dialog")) {
+    u.searchParams.delete("demo"); u.searchParams.delete("dialog");
+    history.replaceState(null, "", u.pathname +
+      (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash);
+  }
+} catch (_) {}
 
 let auth = null, db = null, firebase = null, unsubscribers = [];
 let ownDevices = [], familyDevices = [];
@@ -409,6 +449,8 @@ const viewTitles = { map: "Karte", devices: "Geräte", history: "Verlauf", setti
 function show(view) {
   loginView.hidden = view !== "login";
   loadingView.hidden = view !== "loading";
+  inviteView.hidden = view !== "invite";
+  accessErrorView.hidden = view !== "access-error";
   appShell.hidden = view !== "devices";
   document.body.classList.toggle("gateBlocked", view !== "devices");
   if (view === "devices") requestAnimationFrame(() => {
@@ -440,8 +482,10 @@ function freshestMs(device) {
   return Math.max(device.lastSeenMs || 0, device.locationAtMs || 0, device.serverUpdatedAtMs || 0);
 }
 function isOnline(device, now = Date.now()) {
-  // Das gespeicherte online-Flag kann veraltet/falsch sein (z. B. Teilen aus).
-  // Ein frisches Lebenszeichen aus der App zählt deshalb wie in der App-Anzeige.
+  // Teilen aus heißt: nicht online, egal wie frisch das Lebenszeichen ist.
+  if (device.sharing === false) return false;
+  // Sonst zählt ein frisches Lebenszeichen aus der App (das gespeicherte
+  // online-Flag kann veraltet sein).
   const seen = freshestMs(device);
   return finiteNumber(seen) && seen > 0 &&
     now - seen <= 15 * 60 * 1000 && seen - now <= 5 * 60 * 1000;
@@ -511,7 +555,6 @@ function deviceCard(device) {
       : device.sharing === false ? " · Standort-Teilen ist aus" : " · noch kein Standort");
   const badges =
     (device.family ? '<span class="badge">Familie</span>' : "") +
-    (demoMode ? '<span class="badge demo">DEMO</span>' : "") +
     (online ? "" : '<span class="badge offline">Offline</span>');
   const routeBtn = hasLocation
     ? `<a class="quickActionBtn" href="${routeUrl}" target="_blank" rel="noopener noreferrer">Route</a>`
@@ -550,14 +593,12 @@ function renderDevices() {
   $("mapDevicesEmpty").hidden = all.length > 0;
   $("devicesEmpty").hidden = all.length > 0;
   const onlineCount = all.filter((d) => isOnline(d)).length;
-  $("headerStatus").textContent = demoMode
-    ? "Demo-Modus · Beispielgeräte"
-    : all.length ? onlineCount + " von " + all.length + " Geräten online · Web-Ansicht" : "Web-Ansicht";
+  $("headerStatus").textContent = all.length
+    ? onlineCount + " von " + all.length + " Geräten online · Web-Ansicht"
+    : "Web-Ansicht";
   const banner = $("webBanner");
   banner.hidden = false;
-  banner.innerHTML = demoMode
-    ? "<strong>Demo-Modus</strong> – Beispielgeräte, keine echten Standorte. Melde dich mit Google an, sobald Firebase eingerichtet ist."
-    : "<strong>Web-Ansicht</strong> – Geräte sehen und Route öffnen. Klingeln, Foto, Nachricht, Notfall und Sperren nur in der Android-App.";
+  banner.innerHTML = "<strong>Web-Ansicht</strong> – Geräte sehen und Route öffnen. Klingeln, Foto, Nachricht, Notfall und Sperren nur in der Android-App.";
   document.querySelectorAll("[data-focus]").forEach((button) => {
     button.addEventListener("click", () => {
       const list = button.dataset.family === "1" ? familyDevices : ownDevices;
@@ -656,15 +697,45 @@ $("ownLocationBtn").addEventListener("click", () => {
     "Deine Android-Geräte siehst du auch ohne diese Erlaubnis."));
 });
 let currentUser = null;
+let currentFamilyId = "";
+function deviceErrorText(error, what) {
+  const st = errorState(error);
+  if (st === "netzwerk")
+    return "Keine Verbindung: " + what + " konnten nicht geladen werden. Internet prüfen und auf Aktualisieren tippen.";
+  if (st === "keine-berechtigung")
+    return "Keine Berechtigung: " + what + " konnten nicht geladen werden. Prüfe, ob du mit dem eingeladenen Google-Konto wie in der App angemeldet bist.";
+  return what + " konnten nicht geladen werden. Bitte Seite neu laden.";
+}
+async function fetchFamilyId(user) {
+  const fs = firebase.firestoreMod;
+  const userSnap = await fs.getDoc(fs.doc(db, "users", user.uid));
+  currentFamilyId = userSnap.exists() ? String(userSnap.data().familyId || "") : "";
+  return currentFamilyId;
+}
+function familyQuery(familyId) {
+  const fs = firebase.firestoreMod;
+  return fs.query(
+    fs.collection(db, "families", familyId, "sharedDevices"),
+    fs.where("expireAt", ">", fs.Timestamp.now()));
+}
 async function reloadDevicesFromServer() {
   if (!currentUser || !db || !firebase) { renderAll(); return; }
   const fs = firebase.firestoreMod;
+  // Frisch vom Server statt nur aus dem Zwischenspeicher (auch Familie).
+  const getFresh = fs.getDocsFromServer ? fs.getDocsFromServer.bind(fs) : fs.getDocs.bind(fs);
   try {
-    const snap = await fs.getDocs(fs.collection(db, "users", currentUser.uid, "devices"));
+    const snap = await getFresh(fs.collection(db, "users", currentUser.uid, "devices"));
     ownDevices = snap.docs.map((doc) => normalizeDevice(doc.id, doc.data(), false));
+    const familyId = await fetchFamilyId(currentUser);
+    if (familyId) {
+      const famSnap = await getFresh(familyQuery(familyId));
+      familyDevices = famSnap.docs
+        .map((doc) => normalizeDevice(doc.id, doc.data(), true))
+        .filter((d) => d.ownerUid && d.ownerUid !== currentUser.uid);
+    } else familyDevices = [];
     setError("devicesError", "");
   } catch (error) {
-    setError("devicesError", "Aktualisieren fehlgeschlagen (" + String(error && error.code || "unbekannt") + "). Bitte Internet prüfen.");
+    setError("devicesError", deviceErrorText(error, "Deine Geräte"));
   }
   renderAll();
 }
@@ -717,6 +788,29 @@ function clearListeners() {
   unsubscribers.forEach((u) => { try { u(); } catch (_) {} });
   unsubscribers = [];
 }
+// Abmelden/Konto wechseln: Geräte, Marker und Zustand komplett leeren,
+// damit nichts vom vorigen Konto auf dem Bildschirm bleibt.
+function clearDeviceState() {
+  clearListeners();
+  ownDevices = []; familyDevices = [];
+  currentFamilyId = ""; mapFittedOnce = false;
+  markers.forEach((m) => { try { m.remove(); } catch (_) {} });
+  markers = [];
+  if (ownMarker) { try { ownMarker.remove(); } catch (_) {} ownMarker = null; }
+  $("mapDeviceList").innerHTML = "";
+  $("deviceList").innerHTML = "";
+  $("mapDevicesEmpty").hidden = true;
+  $("devicesEmpty").hidden = true;
+  $("webBanner").hidden = true;
+  $("webBanner").innerHTML = "";
+  setError("devicesError", "");
+  $("mapHint").textContent = "";
+  $("headerStatus").textContent = "Wird geladen …";
+  $("accountName").textContent = "Angemeldet";
+  $("accountHint").textContent = "";
+  closeDialog();
+  switchView("map");
+}
 async function loadFirebase() {
   if (firebase) return firebase;
   const [appMod, authMod, firestoreMod] = await Promise.all([
@@ -740,108 +834,156 @@ async function startDeviceListeners(user) {
   unsubscribers.push(fs.onSnapshot(fs.collection(db, "users", user.uid, "devices"), (snapshot) => {
     ownDevices = snapshot.docs.map((doc) => normalizeDevice(doc.id, doc.data(), false));
     renderAll();
-  }, (error) => setError("devicesError",
-    "Deine Geräte konnten nicht geladen werden (" + String(error && error.code || "unbekannt") +
-    "). Bitte dasselbe Google-Konto wie in der App nutzen, Internet prüfen und Seite neu laden.")));
+  }, (error) => setError("devicesError", deviceErrorText(error, "Deine Geräte"))));
   try {
-    const userSnap = await fs.getDoc(fs.doc(db, "users", user.uid));
-    const familyId = userSnap.exists() ? String(userSnap.data().familyId || "") : "";
-    if (!familyId) return;
-    const sharedQuery = fs.query(
-      fs.collection(db, "families", familyId, "sharedDevices"),
-      fs.where("expireAt", ">", fs.Timestamp.now()));
-    unsubscribers.push(fs.onSnapshot(sharedQuery, (snapshot) => {
+    const familyId = await fetchFamilyId(user);
+    if (!familyId || !currentUser || currentUser.uid !== user.uid) return;
+    unsubscribers.push(fs.onSnapshot(familyQuery(familyId), (snapshot) => {
       familyDevices = snapshot.docs
         .map((doc) => normalizeDevice(doc.id, doc.data(), true))
         .filter((d) => d.ownerUid && d.ownerUid !== user.uid);
       renderAll();
-    }, () => { familyDevices = []; renderAll(); }));
-  } catch (_) { familyDevices = []; renderAll(); }
+    }, (error) => {
+      familyDevices = []; renderAll();
+      setError("devicesError", deviceErrorText(error, "Familien-Geräte"));
+    }));
+  } catch (error) {
+    familyDevices = []; renderAll();
+    if (errorState(error) === "netzwerk")
+      setError("devicesError", deviceErrorText(error, "Familien-Geräte"));
+  }
+}
+// Nur freigeschaltete Konten sehen Geräte: Admin oder allowedUsers/{uid}.
+// Fail closed: bei Netzfehler keine Geräte, aber klarer Wiederholen-Weg.
+let accessCheckToken = 0;
+async function checkAccessAndStart(user) {
+  const token = ++accessCheckToken;
+  clearDeviceState();
+  currentUser = user;
+  show("loading");
+  if (isAdminEmail(user.email)) {
+    if (token !== accessCheckToken) return;
+    $("accountName").textContent = user.displayName || user.email || "Angemeldet";
+    $("accountHint").textContent = "Angemeldet als " + (user.email || "Google-Konto") +
+      ". Das muss dasselbe Konto sein wie in der Android-App, sonst bleiben die Geräte leer/offline.";
+    await startDeviceListeners(user);
+    return;
+  }
+  try {
+    const fs = firebase.firestoreMod;
+    const snap = await fs.getDoc(fs.doc(db, "allowedUsers", user.uid));
+    if (token !== accessCheckToken || !currentUser || currentUser.uid !== user.uid) return;
+    if (!snap.exists()) {
+      clearDeviceState(); currentUser = user;
+      setError("inviteError", "");
+      show("invite");
+      return;
+    }
+    $("accountName").textContent = user.displayName || user.email || "Angemeldet";
+    $("accountHint").textContent = "Angemeldet als " + (user.email || "Google-Konto") +
+      ". Das muss dasselbe Konto sein wie in der Android-App, sonst bleiben die Geräte leer/offline.";
+    await startDeviceListeners(user);
+  } catch (error) {
+    if (token !== accessCheckToken) return;
+    clearDeviceState(); currentUser = user;
+    if (errorState(error) === "keine-berechtigung") {
+      // Regeln sagen Nein: wie nicht eingeladen behandeln.
+      setError("inviteError",
+        "Keine Berechtigung für dieses Konto. Löse deinen Einladungs-Code ein oder melde dich mit dem eingeladenen Konto an.");
+      show("invite");
+    } else {
+      $("accessErrorText").textContent =
+        "Keine Verbindung: Ob dein Konto freigeschaltet ist, konnte gerade " +
+        "nicht geprüft werden. Aus Sicherheitsgründen werden keine Geräte " +
+        "gezeigt. Prüfe dein Internet und versuche es noch einmal.";
+      show("access-error");
+    }
+  }
+}
+function authErrorText(error) {
+  const code = String((error && error.code) || "");
+  if (code.includes("network-request-failed") || code.includes("unavailable"))
+    return "Keine Verbindung. Prüfe dein Internet und versuche es noch einmal.";
+  if (code.includes("popup-closed-by-user") || code.includes("user-cancelled"))
+    return "Anmeldung abgebrochen. Tippe noch einmal auf „Mit Google anmelden“, wenn du bereit bist.";
+  if (code.includes("unauthorized-domain"))
+    return "Diese Webseite ist für die Google-Anmeldung noch nicht freigegeben. Bitte später erneut versuchen.";
+  if (code.includes("operation-not-supported") || code.includes("web-storage-unsupported"))
+    return "Dieser Browser unterstützt die Anmeldung hier nicht. Öffne die Seite in Chrome oder Safari.";
+  return "Die Google-Anmeldung hat nicht geklappt. Bitte erneut versuchen.";
+}
+function inAppBrowser() {
+  return /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|musical_ly|; wv\)/i
+    .test(navigator.userAgent || "");
+}
+async function signInGoogle() {
+  const { authMod } = await loadFirebase();
+  const provider = new authMod.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  if (inAppBrowser()) { await authMod.signInWithRedirect(auth, provider); return; }
+  try { await authMod.signInWithPopup(auth, provider); }
+  catch (error) {
+    const code = String((error && error.code) || "");
+    if (code.includes("popup-blocked") || code.includes("operation-not-supported") ||
+        code.includes("web-storage-unsupported") || code.includes("cancelled-popup-request")) {
+      await authMod.signInWithRedirect(auth, provider); return;
+    }
+    throw error;
+  }
+}
+async function doSignOut() {
+  accessCheckToken++;
+  clearDeviceState();
+  currentUser = null;
+  show("login");
+  if (auth && firebase) {
+    try { await firebase.authMod.signOut(auth); } catch (_) {}
+  }
 }
 async function initFirebaseAuth() {
   show("loading");
   try {
     const { authMod } = await loadFirebase();
-    try { await authMod.getRedirectResult(auth); } catch (_) {}
+    try { await authMod.getRedirectResult(auth); }
+    catch (error) {
+      show("login");
+      setError("loginError", authErrorText(error));
+    }
     authMod.onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        clearListeners(); currentUser = null; ownDevices = []; familyDevices = [];
+        accessCheckToken++;
+        clearDeviceState(); currentUser = null;
         show("login"); return;
       }
-      currentUser = user;
-      $("accountName").textContent = user.displayName || user.email || "Angemeldet";
-      $("accountHint").textContent = "Angemeldet als " + (user.email || "Google-Konto") +
-        ". Das muss dasselbe Konto sein wie in der Android-App, sonst bleiben die Geräte leer/offline.";
-      await startDeviceListeners(user);
+      await checkAccessAndStart(user);
     });
-  } catch (_) {
+  } catch (error) {
     show("login");
-    setError("loginError", "Die Anmeldung konnte nicht geladen werden. Bitte Internet prüfen und erneut versuchen.");
+    setError("loginError",
+      "Die Anmeldung konnte nicht geladen werden. Prüfe dein Internet " +
+      "und tippe auf „Mit Google anmelden“, um es erneut zu versuchen.");
   }
 }
 googleBtn.addEventListener("click", async () => {
   if (!FIREBASE_READY) return;
   setError("loginError", "");
   googleBtn.disabled = true;
-  try {
-    const { authMod } = await loadFirebase();
-    const provider = new authMod.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    try {
-      await authMod.signInWithPopup(auth, provider);
-    } catch (error) {
-      const code = String(error && error.code || "");
-      if (code.includes("popup-blocked") || code.includes("operation-not-supported") ||
-          code.includes("cancelled-popup-request")) {
-        await authMod.signInWithRedirect(auth, provider); return;
-      }
-      throw error;
-    }
-  } catch (error) {
-    const code = String(error && error.code || "");
-    setError("loginError", code.includes("unauthorized-domain")
-      ? "Diese Webseite ist in Firebase noch nicht als erlaubte Domain eingetragen."
-      : "Anmeldung hat nicht geklappt. Bitte erneut versuchen.");
-  } finally { googleBtn.disabled = false; }
+  try { await signInGoogle(); }
+  catch (error) { setError("loginError", authErrorText(error)); }
+  finally { googleBtn.disabled = false; }
 });
-signOutBtn.addEventListener("click", async () => {
-  if (demoMode) { location.href = "meine-geraete.html"; return; }
-  if (!auth || !firebase) return;
-  clearListeners();
-  await firebase.authMod.signOut(auth);
+signOutBtn.addEventListener("click", doSignOut);
+$("inviteSignOutBtn").addEventListener("click", doSignOut);
+$("accessSignOutBtn").addEventListener("click", doSignOut);
+$("inviteRetryBtn").addEventListener("click", () => {
+  if (currentUser) checkAccessAndStart(currentUser);
+});
+$("accessRetryBtn").addEventListener("click", () => {
+  if (currentUser) checkAccessAndStart(currentUser);
+  else initFirebaseAuth();
 });
 
-if (demoMode) {
-  const now = Date.now();
-  ownDevices = [
-    normalizeDevice("demo-handy", {
-      name: "DEMO · Dieses Handy", model: "Beispielgerät", note: "Liegt meist in der Tasche",
-      battery: 82, online: true, sharing: true, lastSeenMs: now - 2 * 60000,
-      locationAtMs: now - 2 * 60000, lat: 53.612, lng: 7.205, accuracyM: 18, icon: "handy"
-    }, false),
-    normalizeDevice("demo-tablet", {
-      name: "DEMO · Tablet zu Hause", model: "Beispiel-Tablet", note: "Liegt meist im Wohnzimmer",
-      battery: 64, online: true, sharing: true, lastSeenMs: now - 14 * 60000,
-      locationAtMs: now - 14 * 60000, lat: 53.574, lng: 7.292, accuracyM: 42, icon: "tablet"
-    }, false),
-    normalizeDevice("demo-zweit", {
-      name: "DEMO · Zweit-Handy", model: "Beispielgerät", note: "Liegt meist im Auto",
-      battery: 23, online: false, sharing: true, lastSeenMs: now - 3 * 3600000,
-      locationAtMs: now - 3 * 3600000, lat: 53.529, lng: 7.163, accuracyM: 95, icon: "handy"
-    }, false)
-  ];
-  familyDevices = [
-    normalizeDevice("demo-familie", {
-      name: "DEMO · Muttis Handy", model: "Nur geteilt", ownerUid: "demo-family",
-      ownerName: "DEMO · Mutti", battery: 71, online: true,
-      lastSeenMs: now - 6 * 60000, locationAtMs: now - 6 * 60000,
-      lat: 53.596, lng: 7.252, accuracyM: 25, icon: "handy"
-    }, true)
-  ];
-  $("accountName").textContent = "Demo-Modus (Browser-Vorschau)";
-  $("accountHint").textContent = "Beispielgeräte, keine echten Standorte. Echt meldest du dich mit Google an.";
-  show("devices");
-} else if (!FIREBASE_READY) {
+if (!FIREBASE_READY) {
   $("setupNotice").hidden = false;
   googleBtn.disabled = true;
   show("login");
@@ -849,8 +991,9 @@ if (demoMode) {
   initFirebaseAuth();
 }
 </script>
-<style>/* Feste Ansicht: kein Rauszoomen / kein seitliches Verschieben (soweit Browser erlaubt) */
-html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y}
+<style>/* Zoom erlaubt (Barrierefreiheit), aber kein seitliches Überlaufen.
+   Die Karte behält ihre eigene Touch-Steuerung. */
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 body{position:relative}
 img,video,canvas,svg{max-width:100%}
 </style>
