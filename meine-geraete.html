@@ -429,9 +429,22 @@ function validCoordinate(lat, lng) {
   return finiteNumber(lat) && finiteNumber(lng) && lat >= -90 && lat <= 90 &&
     lng >= -180 && lng <= 180 && !(lat === 0 && lng === 0);
 }
+function timestampMs(value) {
+  if (finiteNumber(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  if (value && typeof value.toMillis === "function") return value.toMillis();
+  if (value && finiteNumber(value.seconds)) return value.seconds * 1000;
+  return 0;
+}
+function freshestMs(device) {
+  return Math.max(device.lastSeenMs || 0, device.locationAtMs || 0, device.serverUpdatedAtMs || 0);
+}
 function isOnline(device, now = Date.now()) {
-  return device.online === true && finiteNumber(device.lastSeenMs) &&
-    now - device.lastSeenMs <= 15 * 60 * 1000 && device.lastSeenMs - now <= 5 * 60 * 1000;
+  // Das gespeicherte online-Flag kann veraltet/falsch sein (z. B. Teilen aus).
+  // Ein frisches Lebenszeichen aus der App zählt deshalb wie in der App-Anzeige.
+  const seen = freshestMs(device);
+  return finiteNumber(seen) && seen > 0 &&
+    now - seen <= 15 * 60 * 1000 && seen - now <= 5 * 60 * 1000;
 }
 function relativeTime(ms) {
   if (!finiteNumber(ms) || ms <= 0) return "unbekannt";
@@ -468,8 +481,9 @@ function normalizeDevice(id, data, family) {
     ownerName: String(data.ownerName || "").slice(0, 120),
     battery: finiteNumber(data.battery) ? Math.max(-1, Math.min(100, Math.round(data.battery))) : -1,
     online: data.online === true, sharing: data.sharing !== false,
-    lastSeenMs: finiteNumber(data.lastSeenMs) ? data.lastSeenMs : 0,
-    locationAtMs: finiteNumber(data.locationAtMs) ? data.locationAtMs : 0,
+    lastSeenMs: timestampMs(data.lastSeenMs),
+    locationAtMs: timestampMs(data.locationAtMs),
+    serverUpdatedAtMs: timestampMs(data.serverUpdatedAt),
     lat: finiteNumber(data.lat) ? data.lat : null,
     lng: finiteNumber(data.lng) ? data.lng : null,
     accuracyM: finiteNumber(data.accuracyM) ? data.accuracyM : null,
@@ -490,7 +504,7 @@ function deviceCard(device) {
   const routeUrl = hasLocation
     ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(device.lat + "," + device.lng)
     : "";
-  const meta = (online ? "Online" : "Offline") + " · zuletzt gesehen " + relativeTime(device.lastSeenMs) +
+  const meta = (online ? "Online" : "Offline") + " · zuletzt gesehen " + relativeTime(freshestMs(device)) +
     (hasLocation
       ? " · Standort " + relativeTime(device.locationAtMs || device.lastSeenMs) +
         (device.accuracyM ? " · Genauigkeit ca. " + Math.round(device.accuracyM) + " m" : "")
@@ -641,11 +655,25 @@ $("ownLocationBtn").addEventListener("click", () => {
     "Standort nicht erlaubt. Erlaube ihn im Browser, wenn du dich auf der Karte sehen möchtest. " +
     "Deine Android-Geräte siehst du auch ohne diese Erlaubnis."));
 });
-$("refreshBtn").addEventListener("click", () => {
-  $("refreshBtn").classList.add("spinning");
+let currentUser = null;
+async function reloadDevicesFromServer() {
+  if (!currentUser || !db || !firebase) { renderAll(); return; }
+  const fs = firebase.firestoreMod;
+  try {
+    const snap = await fs.getDocs(fs.collection(db, "users", currentUser.uid, "devices"));
+    ownDevices = snap.docs.map((doc) => normalizeDevice(doc.id, doc.data(), false));
+    setError("devicesError", "");
+  } catch (error) {
+    setError("devicesError", "Aktualisieren fehlgeschlagen (" + String(error && error.code || "unbekannt") + "). Bitte Internet prüfen.");
+  }
   renderAll();
+}
+$("refreshBtn").addEventListener("click", async () => {
+  $("refreshBtn").classList.add("spinning");
+  await reloadDevicesFromServer();
   setTimeout(() => $("refreshBtn").classList.remove("spinning"), 700);
 });
+setInterval(() => { if (!appShell.hidden) renderAll(); }, 30000);
 $("emergencyBtn").addEventListener("click", () => showDialog(
   "Notfall nur in der App",
   "Den Notfall-Standort an deine Familie sendest du in der FindMe Android-App. " +
@@ -712,8 +740,9 @@ async function startDeviceListeners(user) {
   unsubscribers.push(fs.onSnapshot(fs.collection(db, "users", user.uid, "devices"), (snapshot) => {
     ownDevices = snapshot.docs.map((doc) => normalizeDevice(doc.id, doc.data(), false));
     renderAll();
-  }, () => setError("devicesError",
-    "Deine Geräte konnten nicht geladen werden. Bitte Internet prüfen und Seite neu laden.")));
+  }, (error) => setError("devicesError",
+    "Deine Geräte konnten nicht geladen werden (" + String(error && error.code || "unbekannt") +
+    "). Bitte dasselbe Google-Konto wie in der App nutzen, Internet prüfen und Seite neu laden.")));
   try {
     const userSnap = await fs.getDoc(fs.doc(db, "users", user.uid));
     const familyId = userSnap.exists() ? String(userSnap.data().familyId || "") : "";
@@ -736,10 +765,13 @@ async function initFirebaseAuth() {
     try { await authMod.getRedirectResult(auth); } catch (_) {}
     authMod.onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        clearListeners(); ownDevices = []; familyDevices = [];
+        clearListeners(); currentUser = null; ownDevices = []; familyDevices = [];
         show("login"); return;
       }
+      currentUser = user;
       $("accountName").textContent = user.displayName || user.email || "Angemeldet";
+      $("accountHint").textContent = "Angemeldet als " + (user.email || "Google-Konto") +
+        ". Das muss dasselbe Konto sein wie in der Android-App, sonst bleiben die Geräte leer/offline.";
       await startDeviceListeners(user);
     });
   } catch (_) {
