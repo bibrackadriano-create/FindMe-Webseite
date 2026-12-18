@@ -1,0 +1,137 @@
+// FindMe Einladungs-Codes – gemeinsame Logik (Entwurf, nicht veröffentlicht)
+//
+// Sicherheit in Kürze:
+// - Der Code selbst wird NIE gespeichert. In Firestore liegt nur sein
+//   SHA-256-Hash als Dokumentname in "betaInvites/{codeHash}".
+//   Wer die Datenbank sieht, kennt den Code trotzdem nicht.
+// - Einlösen geht nur angemeldet mit Google und in EINER Transaktion:
+//   Einladung wird als benutzt markiert UND das Konto freigeschaltet
+//   ("allowedUsers/{uid}"). Entweder beides oder nichts.
+// - Danach ist der Code wertlos: zweites Einlösen schlägt fehl,
+//   auch mit einem anderen Google-Konto.
+// - Die App prüft beim Start "allowedUsers/{uid}". Eine einfach
+//   weitergegebene APK nützt Fremden deshalb nichts.
+
+export const ADMIN_EMAIL = "bibrack.adriano@gmail.com";
+export const APK_URL =
+  "https://raw.githubusercontent.com/bibrackadriano-create/FindMe-Updates/main/FindMe.apk";
+
+// 20 Zeichen aus 32er-Alphabet = 100 Bit Zufall. Raten ist praktisch
+// ausgeschlossen, auch ohne Rate-Limit (das es ohne Server nicht gibt).
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // ohne I, L, O, 0, 1
+export const CODE_LENGTH = 20;
+
+export function generateCode() {
+  const bytes = new Uint8Array(CODE_LENGTH);
+  crypto.getRandomValues(bytes);
+  let raw = "";
+  for (const b of bytes) raw += ALPHABET[b % ALPHABET.length];
+  return formatCode(raw);
+}
+
+// Anzeige: XXXX-XXXX-XXXX-XXXX-XXXX (Bindestriche sind nur Kosmetik)
+export function formatCode(raw) {
+  return raw.replace(/(.{4})(?=.)/g, "$1-");
+}
+
+export function normalizeCode(input) {
+  return String(input || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .replace(/O/g, "0") // nie gültig, führt sauber zu "ungültig"
+    .slice(0, CODE_LENGTH);
+}
+
+export function isCodeShape(input) {
+  const raw = normalizeCode(input);
+  return raw.length === CODE_LENGTH &&
+    [...raw].every((c) => ALPHABET.includes(c));
+}
+
+export async function hashCode(input) {
+  const raw = normalizeCode(input);
+  const digest = await crypto.subtle.digest(
+    "SHA-256", new TextEncoder().encode("findme-invite:" + raw));
+  return [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Reine Zustands-Entscheidung (auch für Tests ohne Firebase).
+// invite: null | {status, expiresAtMs, boundEmail}
+// Rückgabe: "ok" | "ungueltig" | "benutzt" | "abgelaufen" | "falsches-konto"
+export function inviteState(invite, userEmail, nowMs) {
+  if (!invite) return "ungueltig";
+  if (invite.status !== "offen") return "benutzt";
+  if (invite.expiresAtMs && invite.expiresAtMs < nowMs) return "abgelaufen";
+  if (invite.boundEmail &&
+      invite.boundEmail.toLowerCase() !== String(userEmail || "").toLowerCase()) {
+    return "falsches-konto";
+  }
+  return "ok";
+}
+
+export const STATE_TEXT = {
+  ungueltig: "Dieser Code ist ungültig. Prüfe die Schreibweise oder bitte Adriano um einen neuen Code.",
+  benutzt: "Dieser Code wurde schon benutzt und ist jetzt ungültig. Jeder Code geht nur einmal.",
+  abgelaufen: "Dieser Code ist abgelaufen. Bitte Adriano um einen neuen Code.",
+  "falsches-konto": "Dieser Code ist für ein anderes Google-Konto gedacht. Melde dich mit dem eingeladenen Konto an.",
+};
+
+// --- Firestore-Teil (fs = firebase-firestore Modul) ---
+
+// Nur Admin (Regeln erzwingen das zusätzlich serverseitig).
+export async function createInvite(fs, db, { days = 7, boundEmail = "", note = "" } = {}) {
+  const code = generateCode();
+  const codeHash = await hashCode(code);
+  const now = Date.now();
+  await fs.setDoc(fs.doc(db, "betaInvites", codeHash), {
+    status: "offen",
+    createdAtMs: now,
+    expiresAtMs: now + days * 24 * 60 * 60 * 1000,
+    boundEmail: boundEmail.trim().toLowerCase(),
+    note: note.trim().slice(0, 80),
+    usedByUid: "",
+    usedAtMs: 0,
+  });
+  return code; // Klartext existiert nur hier + in Adrianos Nachricht
+}
+
+// Einlösen: Transaktion, damit der Code garantiert nur einmal geht,
+// auch wenn zwei Leute ihn gleichzeitig eingeben.
+export async function redeemInvite(fs, db, user, codeInput) {
+  if (!isCodeShape(codeInput)) return { state: "ungueltig" };
+  const codeHash = await hashCode(codeInput);
+  const inviteRef = fs.doc(db, "betaInvites", codeHash);
+  const allowedRef = fs.doc(db, "allowedUsers", user.uid);
+  try {
+    const result = await fs.runTransaction(db, async (tx) => {
+      const [inviteSnap, allowedSnap] = await Promise.all([
+        tx.get(inviteRef), tx.get(allowedRef),
+      ]);
+      if (allowedSnap.exists()) return { state: "schon-frei" };
+      const invite = inviteSnap.exists() ? inviteSnap.data() : null;
+      const state = inviteState(invite, user.email, Date.now());
+      if (state !== "ok") return { state };
+      tx.update(inviteRef, {
+        status: "benutzt",
+        usedByUid: user.uid,
+        usedAtMs: Date.now(),
+      });
+      tx.set(allowedRef, {
+        email: (user.email || "").toLowerCase(),
+        viaInvite: codeHash,
+        allowedAtMs: Date.now(),
+      });
+      return { state: "ok" };
+    });
+    return result;
+  } catch (error) {
+    // Regeln lehnen z. B. falsches Konto / zweiten Versuch ab.
+    return { state: "ungueltig", errorCode: error?.code || "" };
+  }
+}
+
+export async function isAllowed(fs, db, uid) {
+  const snap = await fs.getDoc(fs.doc(db, "allowedUsers", uid));
+  return snap.exists();
+}
