@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>FindMe – Zugang anfragen | Private Beta</title>
+<meta name="description" content="Zugang zur privaten FindMe-Beta anfragen: mit Google anmelden, Anfrage senden, persönlichen Code per WhatsApp oder E-Mail bekommen.">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" type="image/png" href="FindMe-App-Icon.png">
+<style>
+/* 1:1 wie die FindMe-App und einladung.html: gleiche Farben,
+   Karten, Kopf, Knöpfe, Felder und Dialoge. */
+:root{
+  --bg:#0a0c10;--card:#12151c;--card-edge:rgba(255,255,255,.07);
+  --text:#e8eaee;--muted:#9aa1ad;--accent:#8fb8c9;--accent-dark:#1a2831;
+  --ok:#8fc7a5;--warn:#d9b48f;--danger:#d99a8f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:auto;max-width:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.5;min-height:100dvh;max-width:100%;
+  overflow-x:clip;overscroll-behavior-x:none;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+body.dialogOpen{overflow:hidden}
+img,svg{max-width:100%}
+.topbar{position:sticky;top:0;z-index:1001;display:flex;align-items:center;gap:14px;
+  padding:calc(18px + env(safe-area-inset-top)) 20px 14px;
+  background:rgba(10,12,16,.82);backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%)}
+.mark{width:46px;height:46px;border-radius:13px;flex:none;background:var(--accent-dark);
+  color:var(--accent);display:grid;place-items:center}
+.mark svg{width:25px;height:25px}
+.topTitle{flex:1;min-width:0}
+h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sub{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.badge{flex:none;font-size:12px;font-weight:650;line-height:1.25;text-align:center;
+  border-radius:999px;padding:4px 11px;background:var(--accent-dark);color:var(--accent);
+  border:1px solid rgba(143,184,201,.35);white-space:nowrap}
+.badge.ok{background:#16241c;color:var(--ok);border-color:rgba(143,199,165,.4)}
+.badge.locked{background:#232936;color:var(--muted);border-color:var(--card-edge)}
+.badge.warn{background:#2a2114;color:var(--warn);border-color:rgba(217,180,143,.45)}
+.badge.error{background:#2c1a16;color:var(--danger);border-color:rgba(217,154,143,.45)}
+main{padding:10px 16px 24px;max-width:640px;margin:0 auto;width:100%}
+/* Kopf wie der Anmelde-Bildschirm der App */
+.intro{display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:12px 6px 18px;animation:findme-in .32s cubic-bezier(.22,.8,.28,1) both}
+@keyframes findme-in{from{transform:translateY(10px)}to{transform:none}}
+.introLogo{width:76px;height:76px;border-radius:24px;display:block;border:1px solid var(--card-edge)}
+.introName{margin-top:12px;font-size:27px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.introTitle{margin:8px 0 6px;font-size:20px;font-weight:650;overflow-wrap:anywhere}
+.introText{color:var(--muted);margin:0;max-width:100%;overflow-wrap:anywhere}
+.card{background:linear-gradient(180deg,#141821,#10131a);border:1px solid var(--card-edge);
+  border-radius:20px;padding:22px;margin-bottom:16px;max-width:100%;contain:layout style;
+  animation:findme-in .32s cubic-bezier(.22,.8,.28,1) both}
+.card.shake{animation:findme-shake .4s ease}
+@keyframes findme-shake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+.stepHead{display:flex;align-items:center;gap:13px;min-width:0}
+.num{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:17px;font-weight:700;background:var(--accent-dark);color:var(--accent);
+  border:1px solid rgba(143,184,201,.35)}
+.num svg{width:20px;height:20px}
+.card.done .num{background:var(--ok);color:#0d1a12;border-color:transparent}
+.stepHeadText{flex:1;min-width:0}
+h2{margin:0;font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.hint{color:var(--muted);margin:12px 0 0;overflow-wrap:anywhere}
+.hint.small{font-size:14px;margin-top:10px}
+.hint.small:empty{display:none}
+.accountLine{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;
+  margin-top:14px;overflow-wrap:anywhere;min-width:0}
+.accountLine span:last-child{min-width:0;overflow-wrap:anywhere}
+.dot{width:10px;height:10px;border-radius:50%;background:#4a505c;flex:none}
+.dot.ok{background:var(--ok)}
+.field{display:block;margin-top:16px}
+.field span{display:flex;justify-content:space-between;gap:12px;
+  color:var(--muted);font-size:14px;margin-bottom:6px}
+.field span i{font-style:normal;color:#5d6675;flex:none}
+.field input,.field textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;
+  background:#0d1016;border:1px solid var(--card-edge);border-radius:12px;
+  color:var(--text);padding:15px 12px;font-size:16px;font-family:inherit;
+  color-scheme:dark;outline:none;overflow-wrap:anywhere}
+.field textarea{resize:vertical;min-height:92px;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:#5d6675}
+.field input:focus,.field textarea:focus{border-color:rgba(143,184,201,.65)}
+.field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.field input:disabled,.field textarea:disabled{opacity:.45}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;
+  background:var(--accent);color:#0d141d;border:none;border-radius:14px;padding:14px 20px;
+  font-size:16px;font-weight:650;line-height:1.25;text-align:center;overflow-wrap:anywhere;
+  cursor:pointer;font-family:inherit;min-height:52px;text-decoration:none;
+  position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .12s ease}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.ghost{background:#1c212b;color:var(--text)}
+.btn.wide{width:100%;max-width:100%;box-sizing:border-box;margin-top:14px;padding-left:16px;padding-right:16px}
+.btn:active{transform:scale(.96)}
+.btn.ghost:active{background-color:#232936}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:default;pointer-events:none}
+.banner{border-radius:16px;padding:14px 16px;margin:0 0 16px;font-size:14.5px;
+  line-height:1.5;overflow-wrap:anywhere;animation:findme-in .24s cubic-bezier(.22,.8,.28,1) both}
+.banner.ok{border:1px solid rgba(143,199,165,.5);background:#131f18;color:#cfe8d8}
+.banner.warn{border:1px solid rgba(217,180,143,.45);background:#1d1912;color:#e6d3b8}
+.banner.error{border:1px solid rgba(217,154,143,.5);background:#241512;color:#f0c9c0}
+.statusBox{border-radius:16px;padding:14px 16px;margin-top:14px;
+  border:1px solid var(--card-edge);background:#0d1016;overflow-wrap:anywhere}
+.statusBox.ok{border-color:rgba(143,199,165,.5);background:#131f18}
+.statusBox.warn{border-color:rgba(217,180,143,.45);background:#1d1912}
+.statusBox.error{border-color:rgba(217,154,143,.5);background:#241512}
+.footHint{color:var(--muted);font-size:14px;text-align:center;margin:4px 6px 0;overflow-wrap:anywhere}
+.footHint a{color:var(--accent);font-weight:650}
+/* Eigener Dialog wie in der App */
+.dialogBackdrop{position:fixed;inset:0;z-index:3000;background:rgba(3,5,8,.72);display:flex;
+  align-items:center;justify-content:center;
+  padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+.appDialog{width:100%;max-width:430px;max-height:100%;overflow-y:auto;text-align:left;
+  display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(180deg,#171c26,#11151d);
+  border:1px solid rgba(255,255,255,.11);border-radius:24px;padding:26px 20px 20px;
+  box-shadow:0 24px 64px rgba(0,0,0,.6);animation:findme-dialog-in .24s cubic-bezier(.22,.8,.28,1) both}
+@keyframes findme-dialog-in{from{transform:translateY(14px) scale(.98)}to{transform:none}}
+.dialogIcon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--accent-dark);color:var(--accent);margin-bottom:14px}
+.dialogIcon svg{width:27px;height:27px}
+.dialogIcon.ok{background:#16241c;color:var(--ok)}
+.dialogIcon.warn{background:#2a2114;color:var(--warn)}
+.dialogIcon.error{background:#2c1a16;color:var(--danger)}
+.appDialog h2{margin:0 0 10px;font-size:20px;text-align:center;overflow-wrap:anywhere}
+#appDialogMessage{color:var(--muted);margin:0;line-height:1.55;text-align:center;overflow-wrap:anywhere}
+.dialogActions{display:flex;gap:10px;margin-top:20px;width:100%}
+.dialogActions .btn{flex:1 1 0;min-width:0;min-height:54px;justify-content:center;text-align:center}
+@media(max-width:430px){
+  main{padding-left:12px;padding-right:12px}
+  .card{padding:18px 16px;margin-bottom:14px}
+  .topbar{padding-left:16px;padding-right:16px}
+  .introLogo{width:80px;height:80px;border-radius:22px}
+  .appDialog{padding:22px 16px 16px;border-radius:22px}
+  .dialogBackdrop{padding-left:14px;padding-right:14px}
+}
+@media(max-width:360px){
+  .badge{padding:4px 9px}
+  .num{width:38px;height:38px;font-size:16px}
+  .stepHead{gap:10px}
+  h2{font-size:17px}
+}
+/* Tablet wie in der App: ruhige, breitere Spalte, nichts gequetscht */
+@media(min-width:760px){
+  .topbar{padding-left:max(28px,calc((100vw - 1180px)/2));padding-right:max(28px,calc((100vw - 1180px)/2))}
+  main{max-width:680px;padding:18px 28px 36px}
+  .intro{padding-top:28px}
+  .introText{max-width:520px}
+  .card{padding:26px 28px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg>
+  </div>
+  <div class="topTitle">
+    <h1>Zugang anfragen</h1>
+    <p class="sub">FindMe · Private Beta</p>
+  </div>
+  <span class="badge">Beta</span>
+</header>
+
+<main>
+  <section class="intro" aria-label="Zugang anfragen">
+    <img class="introLogo" src="FindMe-App-Icon.png" alt="" aria-hidden="true">
+    <div class="introName">FindMe</div>
+    <h2 class="introTitle">Du möchtest FindMe testen?</h2>
+    <p class="introText">FindMe ist eine private Beta. Melde dich mit
+      Google an und sende deine Anfrage. Nach der Genehmigung bekommst
+      du deinen persönlichen Code per WhatsApp oder E-Mail – es kommt
+      <strong>keine automatische E-Mail</strong>.</p>
+  </section>
+
+  <div class="banner" id="banner" role="status" hidden></div>
+
+  <!-- Schritt 1: Google-Anmeldung -->
+  <section class="card" id="step-login">
+    <div class="stepHead">
+      <div class="num" id="num-login">1</div>
+      <div class="stepHeadText"><h2>Mit Google anmelden</h2></div>
+      <span class="badge locked" id="badge-login">Offen</span>
+    </div>
+    <p class="hint">So ist deine E-Mail bestätigt und niemand kann für
+      eine fremde Adresse anfragen. Du gibst kein Passwort an FindMe
+      weiter – die Anmeldung läuft nur über Google. Nutze das Konto,
+      das du später auch in der App verwenden willst: Dein Code wird
+      fest an diese E-Mail gebunden.</p>
+    <div class="accountLine" id="account" hidden>
+      <span class="dot ok" aria-hidden="true"></span><span id="account-text"></span>
+    </div>
+    <button type="button" class="btn wide" id="login-btn">Mit Google anmelden</button>
+    <button type="button" class="btn ghost wide" id="logout-btn" hidden>Abmelden</button>
+  </section>
+
+  <!-- Schritt 2: Anfrage -->
+  <section class="card" id="step-request">
+    <div class="stepHead">
+      <div class="num" id="num-request">2</div>
+      <div class="stepHeadText"><h2>Anfrage senden</h2></div>
+      <span class="badge locked" id="badge-request">Offen</span>
+    </div>
+    <p class="hint">Name und Nachricht sind freiwillig – sie helfen nur
+      bei der Prüfung, wer du bist. Deine E-Mail wird automatisch aus
+      deinem Google-Konto übernommen, du kannst keine andere
+      eintragen.</p>
+    <label class="field" for="name">
+      <span>Dein Name (freiwillig) <i id="name-count">0/60</i></span>
+      <input type="text" id="name" maxlength="60" autocomplete="name"
+        placeholder="z. B. Max" enterkeyhint="next" disabled>
+    </label>
+    <label class="field" for="message">
+      <span>Nachricht (freiwillig) <i id="message-count">0/240</i></span>
+      <textarea id="message" maxlength="240" rows="3"
+        placeholder="z. B. Ich möchte FindMe in der Beta testen."
+        enterkeyhint="done" disabled></textarea>
+    </label>
+    <button type="button" class="btn wide" id="send-btn" disabled>Zugang anfragen</button>
+    <p class="hint small">Pro Google-Konto ist nur eine Anfrage möglich.
+      Eine offene Anfrage läuft nach 14 Tagen ab, danach kannst du
+      eine neue senden.</p>
+  </section>
+
+  <!-- Schritt 3: Status -->
+  <section class="card" id="step-status">
+    <div class="stepHead">
+      <div class="num" id="num-status">3</div>
+      <div class="stepHeadText"><h2>Status deiner Anfrage</h2></div>
+      <span class="badge locked" id="badge-status">Offen</span>
+    </div>
+    <div class="statusBox" id="status-box" role="status" aria-live="polite">
+      Nach der Anmeldung siehst du hier den Stand deiner Anfrage:
+      offen, genehmigt, abgelehnt oder abgelaufen.
+    </div>
+    <button type="button" class="btn ghost wide" id="refresh-btn" hidden>Status erneut prüfen</button>
+    <a class="btn wide" id="redeem-link" href="einladung.html" hidden>Code einlösen</a>
+    <p class="hint small">Deinen Code bekommst du nach der Genehmigung
+      persönlich per WhatsApp oder E-Mail von Adriano. Er steht aus
+      Sicherheitsgründen nicht auf dieser Seite und kommt nicht
+      automatisch per E-Mail.</p>
+  </section>
+
+  <p class="footHint">Du hast schon einen Code?
+    <a href="einladung.html">Hier einlösen</a> ·
+    <a href="index.html">Zur Startseite</a></p>
+</main>
+
+<!-- Eigener Dialog wie in der App -->
+<div id="dialogBackdrop" class="dialogBackdrop" hidden>
+  <div class="appDialog" role="dialog" aria-modal="true"
+       aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+    <div class="dialogIcon" id="appDialogIcon" aria-hidden="true"></div>
+    <h2 id="appDialogTitle">Hinweis</h2>
+    <p id="appDialogMessage"></p>
+    <div class="dialogActions">
+      <button type="button" id="appDialogOk" class="btn">Verstanden</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { FIREBASE_CONFIG, FIREBASE_READY } from "./firebase-config.js";
+import {
+  STATUS_TEXT, ERROR_TEXT, canSubmit, errorState, myRequest,
+  requestState, submitRequest,
+} from "./access-request-lib.js";
+
+const $ = (id) => document.getElementById(id);
+let user = null, fs = null, db = null, auth = null, authMod = null;
+let currentRequest = null;   // eigene Anfrage oder null
+let statusKnown = false;     // Status erfolgreich geladen?
+let authEpoch = 0;           // gegen veraltete Antworten nach Konto-Wechsel
+
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>';
+const ICONS = {
+  ok: CHECK,
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><circle cx="12" cy="16.6" r=".4" fill="currentColor"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+};
+const STATE_BADGE = {
+  keine: ["Offen", "locked"],
+  offen: ["Offen", "warn"],
+  genehmigt: ["Genehmigt", "ok"],
+  abgelehnt: ["Abgelehnt", "error"],
+  abgelaufen: ["Abgelaufen", "warn"],
+};
+
+function showBanner(kind, text) {
+  const b = $("banner");
+  b.className = "banner " + kind;
+  b.textContent = text;
+  b.hidden = false;
+}
+function hideBanner() { $("banner").hidden = true; }
+let lastFocus = null;
+function showDialog(kind, title, text) {
+  lastFocus = document.activeElement;
+  const icon = $("appDialogIcon");
+  icon.className = "dialogIcon " + kind;
+  icon.innerHTML = ICONS[kind] || ICONS.warn;
+  $("appDialogTitle").textContent = title;
+  $("appDialogMessage").textContent = text;
+  $("dialogBackdrop").hidden = false;
+  document.body.classList.add("dialogOpen");
+  $("appDialogOk").focus();
+}
+function closeDialog() {
+  $("dialogBackdrop").hidden = true;
+  document.body.classList.remove("dialogOpen");
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$("appDialogOk").addEventListener("click", closeDialog);
+$("dialogBackdrop").addEventListener("click", (e) => {
+  if (e.target === $("dialogBackdrop")) closeDialog();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("dialogBackdrop").hidden) closeDialog();
+});
+
+function setBadge(id, text, kind) {
+  const b = $(id);
+  b.className = "badge " + kind;
+  b.textContent = text;
+}
+function markDone(stepId, numId, badgeId) {
+  $(stepId).classList.add("done");
+  $(numId).innerHTML = CHECK;
+  setBadge(badgeId, "Fertig", "ok");
+}
+function unmark(stepId, numId, badgeId, num) {
+  $(stepId).classList.remove("done");
+  $(numId).textContent = num;
+  setBadge(badgeId, "Offen", "locked");
+}
+function updateCounts() {
+  $("name-count").textContent = $("name").value.length + "/60";
+  $("message-count").textContent = $("message").value.length + "/240";
+}
+$("name").addEventListener("input", updateCounts);
+$("message").addEventListener("input", updateCounts);
+
+// Senden nur, wenn: angemeldet, E-Mail bestätigt, Status bekannt
+// und keine offene/genehmigte Anfrage im Weg ist.
+function refreshSendBtn() {
+  const may = !!user && user.emailVerified === true && statusKnown &&
+    canSubmit(currentRequest);
+  $("send-btn").disabled = !may;
+  $("name").disabled = !may;
+  $("message").disabled = !may;
+  if (user && statusKnown && !canSubmit(currentRequest)) {
+    $("send-btn").textContent = requestState(currentRequest) === "genehmigt"
+      ? "Anfrage schon genehmigt" : "Anfrage schon gesendet";
+  } else {
+    $("send-btn").textContent = "Zugang anfragen";
+  }
+}
+
+function showState(req) {
+  currentRequest = req;
+  statusKnown = true;
+  const state = requestState(req);
+  const box = $("status-box");
+  box.textContent = STATUS_TEXT[state];
+  box.className = "statusBox" + (state === "genehmigt" ? " ok"
+    : state === "abgelehnt" ? " error"
+    : (state === "offen" || state === "abgelaufen") ? " warn" : "");
+  const [label, kind] = STATE_BADGE[state];
+  setBadge("badge-status", label, kind);
+  $("redeem-link").hidden = state !== "genehmigt";
+  $("refresh-btn").hidden = false;
+  if (state === "offen" || state === "genehmigt") {
+    markDone("step-request", "num-request", "badge-request");
+    // Eigene Angaben zeigen, aber nicht mehr änderbar.
+    if (req && document.activeElement !== $("name")) {
+      $("name").value = req.name || "";
+      $("message").value = req.message || "";
+      updateCounts();
+    }
+  } else {
+    unmark("step-request", "num-request", "badge-request", "2");
+  }
+  if (state === "genehmigt") {
+    markDone("step-status", "num-status", "badge-status");
+    setBadge("badge-status", "Genehmigt", "ok");
+  } else {
+    $("step-status").classList.remove("done");
+    $("num-status").textContent = "3";
+  }
+  refreshSendBtn();
+}
+
+// Ehrlicher Fehler statt kaputt wirken: Sind die Regeln für
+// Anfragen noch nicht veröffentlicht, sagt die Seite genau das
+// und behauptet nie, etwas sei gesendet worden.
+function showLoadError(error) {
+  statusKnown = false;
+  const st = errorState(error);
+  const box = $("status-box");
+  box.textContent = st === "netzwerk"
+    ? "Der Stand deiner Anfrage konnte nicht geladen werden. " +
+      "Prüfe dein Internet und tippe auf „Status erneut prüfen“."
+    : st === "nicht-freigegeben"
+      ? "Zugang anfragen ist gerade noch nicht freigeschaltet. " +
+        "Es wurde nichts gesendet. Bitte versuche es später " +
+        "noch einmal oder tippe auf „Status erneut prüfen“."
+      : "Der Stand deiner Anfrage konnte nicht geladen werden. " +
+        "Bitte tippe auf „Status erneut prüfen“.";
+  box.className = "statusBox warn";
+  setBadge("badge-status", "Nicht geladen", "warn");
+  $("redeem-link").hidden = true;
+  $("refresh-btn").hidden = false;
+  showBanner("warn", box.textContent);
+  refreshSendBtn();
+}
+
+async function loadStatus(epoch) {
+  if (!user) return;
+  try {
+    const req = await myRequest(fs, db, user.uid);
+    if (epoch !== authEpoch) return; // Konto wurde gewechselt
+    hideBanner();
+    showState(req);
+  } catch (error) {
+    if (epoch !== authEpoch) return;
+    showLoadError(error);
+  }
+}
+
+function setUser(u) {
+  authEpoch += 1;
+  user = u;
+  currentRequest = null;
+  statusKnown = false;
+  $("redeem-link").hidden = true;
+  $("refresh-btn").hidden = true;
+  if (u) {
+    markDone("step-login", "num-login", "badge-login");
+    $("account").hidden = false;
+    $("account-text").textContent = "Angemeldet als " +
+      (u.email || "Google-Konto") +
+      (u.emailVerified === true ? " · E-Mail bestätigt" : "");
+    $("login-btn").textContent = "Anderes Konto verwenden";
+    $("login-btn").classList.add("ghost");
+    $("logout-btn").hidden = false;
+    if (u.emailVerified !== true) {
+      const text = "Die E-Mail dieses Google-Kontos ist nicht " +
+        "bestätigt. Für eine Anfrage brauchst du ein Konto mit " +
+        "bestätigter E-Mail – melde dich mit einem anderen Konto an.";
+      showBanner("error", text);
+      $("status-box").textContent = text;
+      $("status-box").className = "statusBox error";
+      setBadge("badge-status", "Nicht möglich", "error");
+      refreshSendBtn();
+      return;
+    }
+    $("status-box").textContent = "Stand deiner Anfrage wird geladen …";
+    $("status-box").className = "statusBox";
+    setBadge("badge-status", "Wird geladen", "locked");
+    refreshSendBtn();
+    loadStatus(authEpoch);
+  } else {
+    unmark("step-login", "num-login", "badge-login", "1");
+    unmark("step-request", "num-request", "badge-request", "2");
+    $("step-status").classList.remove("done");
+    $("num-status").textContent = "3";
+    setBadge("badge-status", "Offen", "locked");
+    $("account").hidden = true;
+    $("login-btn").textContent = "Mit Google anmelden";
+    $("login-btn").classList.remove("ghost");
+    $("logout-btn").hidden = true;
+    $("name").value = "";
+    $("message").value = "";
+    updateCounts();
+    $("status-box").textContent =
+      "Nach der Anmeldung siehst du hier den Stand deiner Anfrage: " +
+      "offen, genehmigt, abgelehnt oder abgelaufen.";
+    $("status-box").className = "statusBox";
+    hideBanner();
+    refreshSendBtn();
+  }
+}
+
+function authErrorText(error) {
+  const code = String((error && error.code) || "");
+  if (code.includes("network-request-failed") || code.includes("unavailable"))
+    return "Keine Verbindung. Prüfe dein Internet und versuche es noch einmal.";
+  if (code.includes("popup-closed-by-user") || code.includes("user-cancelled"))
+    return "Anmeldung abgebrochen. Tippe noch einmal auf „Mit Google anmelden“, wenn du bereit bist.";
+  if (code.includes("unauthorized-domain"))
+    return "Diese Webseite ist für die Google-Anmeldung noch nicht freigegeben. Bitte später erneut versuchen.";
+  if (code.includes("operation-not-supported") || code.includes("web-storage-unsupported"))
+    return "Dieser Browser unterstützt die Anmeldung hier nicht. Öffne die Seite in Chrome oder Safari.";
+  return "Die Google-Anmeldung hat nicht geklappt. Bitte erneut versuchen.";
+}
+function inAppBrowser() {
+  return /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|musical_ly|; wv\)/i
+    .test(navigator.userAgent || "");
+}
+// Popup zuerst; wenn blockiert / In-App-Browser: Weiterleitung.
+async function signInGoogle() {
+  const provider = new authMod.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  if (inAppBrowser()) {
+    await authMod.signInWithRedirect(auth, provider);
+    return;
+  }
+  try {
+    await authMod.signInWithPopup(auth, provider);
+  } catch (error) {
+    const code = String((error && error.code) || "");
+    if (code.includes("popup-blocked") || code.includes("operation-not-supported") ||
+        code.includes("web-storage-unsupported") || code.includes("cancelled-popup-request")) {
+      await authMod.signInWithRedirect(auth, provider);
+      return;
+    }
+    throw error;
+  }
+}
+
+if (!FIREBASE_READY) {
+  showBanner("warn", "Die Anfrage-Seite ist noch nicht eingerichtet.");
+  $("login-btn").disabled = true;
+} else {
+  try {
+    const [appMod, aMod, fMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
+    ]);
+    authMod = aMod; fs = fMod;
+    const app = appMod.initializeApp(FIREBASE_CONFIG);
+    auth = aMod.getAuth(app);
+    db = fMod.getFirestore(app);
+    try { await aMod.getRedirectResult(auth); }
+    catch (error) {
+      showBanner("error", authErrorText(error));
+      showDialog("error", "Anmeldung fehlgeschlagen", authErrorText(error));
+    }
+    aMod.onAuthStateChanged(auth, (u) => setUser(u));
+    $("login-btn").addEventListener("click", async () => {
+      $("login-btn").disabled = true;
+      try { await signInGoogle(); }
+      catch (error) {
+        showBanner("error", authErrorText(error));
+        showDialog("error", "Anmeldung fehlgeschlagen", authErrorText(error));
+      }
+      $("login-btn").disabled = false;
+    });
+    $("logout-btn").addEventListener("click", async () => {
+      try { await authMod.signOut(auth); } catch (_) {}
+    });
+    $("refresh-btn").addEventListener("click", () => {
+      hideBanner();
+      loadStatus(authEpoch);
+    });
+    $("send-btn").addEventListener("click", async () => {
+      if (!user || $("send-btn").disabled) return;
+      const btn = $("send-btn");
+      btn.disabled = true;
+      btn.textContent = "Wird gesendet …";
+      try {
+        const result = await submitRequest(fs, db, user, {
+          name: $("name").value,
+          message: $("message").value,
+        });
+        // Frischen Stand vom Server zeigen, nicht nur vermuten.
+        await loadStatus(authEpoch);
+        if (!result.existing) {
+          showBanner("ok", STATUS_TEXT.offen);
+          showDialog("ok", "Anfrage gesendet", STATUS_TEXT.offen);
+        } else if (result.state === "genehmigt") {
+          showBanner("ok", STATUS_TEXT.genehmigt);
+        } else {
+          showBanner("warn",
+            "Diese Anfrage gab es schon – sie ist offen und wird geprüft.");
+        }
+      } catch (error) {
+        const st = errorState(error);
+        const text = ERROR_TEXT[st] || ERROR_TEXT.unbekannt;
+        showBanner(st === "netzwerk" ? "warn" : "error", text);
+        showDialog(st === "netzwerk" ? "warn" : "error",
+          st === "nicht-freigegeben"
+            ? "Noch nicht freigeschaltet" : "Senden fehlgeschlagen", text);
+        const card = $("step-request");
+        card.classList.remove("shake"); void card.offsetWidth;
+        card.classList.add("shake");
+        refreshSendBtn();
+      }
+    });
+  } catch (error) {
+    // Anmeldung konnte nicht geladen werden: sichtbar statt stumm kaputt.
+    const text = "Die Anmeldung konnte nicht geladen werden. Prüfe " +
+      "dein Internet und lade die Seite neu. Es wurde nichts gesendet.";
+    showBanner("error", text);
+    showDialog("error", "Seite konnte nicht laden", text);
+    $("login-btn").disabled = true;
+  }
+}
+</script>
+</body>
+</html>
