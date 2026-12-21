@@ -150,7 +150,7 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
       <a class="btn btn-ghost" href="meine-geraete.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg>Meine Geräte sehen</a>
       <a class="btn btn-ghost" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4.5 20h15"/></svg>Android-App herunterladen</a>
     </div>
-    <p class="hero-note">Aktuelle Version: <strong id="version-hero">2.3</strong> · Android-App plus Geräte-Ansicht im Browser · kostenlos · noch kein Code? Zugang anfragen, Code kommt persönlich per WhatsApp oder E-Mail</p>
+    <p class="hero-note">Aktuelle Version: <strong id="version-hero">2.10</strong> · Android-App plus Geräte-Ansicht im Browser · kostenlos · noch kein Code? Zugang anfragen, Code kommt persönlich per WhatsApp oder E-Mail</p>
 
     <div class="stage" aria-hidden="true">
       <div class="radar"><span></span><span></span><span></span><span></span></div>
@@ -287,7 +287,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       <p>Offizieller Beta-Start ist am <strong>Freitag, 25. Dezember 2026</strong>. Eingeladene Tester lösen ihren persönlichen Zugangscode ein und können die Vorab-Version schon jetzt herunterladen.</p>
       <a class="btn btn-primary" href="einladung.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg>Mit Zugangscode herunterladen</a>
       <a class="btn btn-ghost" href="zugang-anfragen.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg>Noch keinen Code? Zugang anfragen</a>
-      <p class="version-line">Aktuelle Version: <strong id="version-download">2.3</strong> <span id="version-state">(wird geprüft …)</span></p>
+      <p class="version-line">Aktuelle Version: <strong id="version-download">2.10</strong> <span id="version-state">(wird geprüft …)</span></p>
       <ul class="changes" id="changes" hidden></ul>
       <p class="version-line">Kostenlos · keine Zahlungsmethode · Updates danach direkt in der App</p>
       <p class="version-line">Vor Anfrage und Download bitte die <a href="beta-regeln.html">Beta-Regeln (Version 1.0)</a> lesen und akzeptieren: nur eigene Geräte, kein heimliches Orten, keine Ende-zu-Ende-Verschlüsselung, Beta kann Fehler haben, kein Notruf.</p>
@@ -332,6 +332,13 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
   </footer>
 </main>
 
+
+<nav class="mobile-tabs" aria-label="Schnellnavigation">
+  <a href="#start"><span aria-hidden="true">⌂</span>Start</a>
+  <a href="#funktionen"><span aria-hidden="true">▦</span>Funktionen</a>
+  <a href="#download"><span aria-hidden="true">↓</span>Download</a>
+  <a href="meine-geraete.html"><span aria-hidden="true">◎</span>Geräte</a>
+</nav>
 <a class="to-top" href="#start" id="toTop" aria-label="Nach oben">↑</a>
 
 <script>
@@ -461,6 +468,89 @@ footer{margin-bottom:calc(28px + env(safe-area-inset-bottom));padding-bottom:cal
 html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 body{position:relative}
 img,video,canvas,svg{max-width:100%}
+</style>
+
+<style>
+/* Handy kompakt: weniger Scrollen, PC bleibt unverändert */
+.mobile-tabs{display:none}
+section{scroll-margin-top:92px}
+@media(max-width:760px){
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  header{top:8px}
+  .nav{border-radius:24px}
+  .hero{padding:30px 2px 18px}
+  .badge{font-size:.8rem;padding:7px 12px}
+  .hero-icon{width:76px;height:76px;border-radius:24px;margin:20px auto 4px}
+  h1{font-size:clamp(2.35rem,11.5vw,3rem);line-height:1.04}
+  .hero p.lead{margin-top:14px;font-size:1rem;line-height:1.45}
+  .hero-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .hero-cta .btn{min-height:54px;padding:13px 12px;font-size:.94rem}
+  .hero-cta .btn-primary{grid-column:1/-1;min-height:58px;font-size:1rem}
+  .hero-note{margin-top:12px;font-size:.84rem;line-height:1.4}
+  .stage{margin:28px auto 0}
+  .phone{width:min(306px,100%);padding:10px;border-radius:42px}
+  .screen{border-radius:34px}
+  .screen-head{padding:15px 17px 9px}
+  .screen-head img{width:36px;height:36px;border-radius:12px}
+  .map{height:188px;margin-inline:10px;border-radius:23px}
+  .screen-actions{gap:8px;padding:11px 10px 5px}
+  .act{padding:10px 6px;border-radius:17px;font-size:.9rem}
+  .screen-foot{padding:5px 16px 14px;font-size:.82rem}
+  section{padding:38px 0 2px;scroll-margin-top:78px}
+  .kicker{font-size:.74rem}
+  h2{font-size:clamp(1.85rem,8vw,2.35rem);margin-top:8px}
+  .sub{margin-top:10px;font-size:.96rem;line-height:1.45}
+  .grid,.honest{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+  .card{padding:16px 14px;border-radius:23px}
+  .card .ic{width:42px;height:42px;margin-bottom:11px}
+  .card .ic svg{width:22px;height:22px}
+  .card h3{font-size:.99rem;line-height:1.22;margin-bottom:6px}
+  .card p{font-size:.82rem;line-height:1.38}
+  #browser .grid .card:last-child{grid-column:1/-1}
+  #browser .hero-cta{display:block;margin-top:18px}
+  #browser .hero-cta .btn{width:100%}
+  .steps{gap:10px;margin-top:24px}
+  .step{gap:12px;padding:17px 15px;border-radius:23px}
+  .step .num{width:40px;height:40px;font-size:1rem}
+  .step h3{font-size:1.05rem;margin-bottom:4px}
+  .step p{font-size:.9rem;line-height:1.45}
+  .download{margin-top:24px;padding:28px 18px;border-radius:26px}
+  .download img{width:72px;height:72px;border-radius:23px;margin-bottom:14px}
+  .download p{margin-top:10px;font-size:.94rem}
+  .download .btn{margin-top:14px;padding:15px 16px;font-size:.98rem}
+  .changes{margin-top:14px;font-size:.9rem}
+  .faq{gap:9px;margin-top:24px}
+  details{padding:2px 16px;border-radius:21px}
+  summary{font-size:.98rem;padding:15px 0}
+  summary::after{width:32px;height:32px}
+  details p{font-size:.9rem;padding-bottom:17px}
+  footer{margin:48px 0 18px;padding:28px 18px calc(28px + env(safe-area-inset-bottom));border-radius:26px}
+  footer img{width:50px;height:50px;border-radius:16px;margin-bottom:11px}
+  footer .big{font-size:1.28rem}
+  .mobile-tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;border:1px solid var(--line);border-radius:24px;background:rgba(16,19,26,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .mobile-tabs a{display:grid;justify-items:center;gap:1px;padding:7px 2px;border-radius:17px;color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:800;line-height:1.15}
+  .mobile-tabs a span{font-size:1.08rem;line-height:1;color:var(--green)}
+  .mobile-tabs a:active{background:rgba(143,184,201,.16);transform:scale(.96)}
+  .to-top{bottom:calc(92px + env(safe-area-inset-bottom));width:48px;height:48px}
+}
+@media(max-width:380px){
+  .grid,.honest{gap:8px}
+  .card{padding:14px 11px}
+  .card p{font-size:.78rem}
+  .hero-cta .btn{font-size:.86rem;padding-inline:8px}
+  .step{flex-direction:row}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .nav{gap:8px;padding:10px 12px}
+  .nav .brand{gap:8px;font-size:1rem}
+  .nav .brand img{width:36px;height:36px;border-radius:12px}
+  .nav nav{gap:2px}
+  .nav nav a{padding:9px 8px;font-size:.92rem;white-space:nowrap}
+  .nav-cta{padding:10px 14px!important}
+  section{padding-top:58px}
+  .grid,.honest{gap:14px;margin-top:34px}
+  .card{padding:24px 21px}
+}
 </style>
 </body>
 </html>
