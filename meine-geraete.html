@@ -40,6 +40,10 @@ h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.01em;overflow-wrap:a
   border:1px solid var(--card-edge);color:var(--accent);display:grid;place-items:center;
   cursor:pointer;font-family:inherit}
 .iconBtn svg{width:21px;height:21px}
+.headerSignOut{flex:none;height:48px;padding:0 16px;border-radius:13px;background:#171b23;border:1px solid var(--card-edge);color:var(--text,#eef3f7);font:inherit;font-weight:650;cursor:pointer}
+.headerSignOut:active{transform:scale(.96);opacity:.88}
+.headerSignOut:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:420px){.headerSignOut{padding:0 11px;font-size:14px}}
 .iconBtn.spinning svg{animation:findme-spin .9s linear infinite}
 @keyframes findme-spin{to{transform:rotate(360deg)}}
 main{padding:10px 16px 24px;max-width:640px;margin:0 auto;width:100%}
@@ -240,7 +244,7 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
     <h2 class="gateTitle">Anmeldung</h2>
     <p class="gateText">Melde dich mit demselben Google-Konto an wie in der
       Android-App, um deine Geräte zu sehen – auch auf dem iPhone.
-      Ohne Anmeldung zeigt FindMe keine Geräte und keine Standorte.</p>
+      Ohne Anmeldung zeigt FindMe keine Geräte und keine Standorte. Der Browser merkt sich die Anmeldung, bis du dich oben über „Abmelden“ abmeldest.</p>
     <button type="button" id="googleBtn" class="btn wide">Mit Google anmelden</button>
     <div class="noticeBanner" id="setupNotice" hidden>
       Die Web-Anmeldung ist noch nicht eingerichtet. Danach funktioniert
@@ -307,6 +311,7 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
     <h1 id="headerTitle">Karte</h1>
     <p class="sub" id="headerStatus">Wird geladen …</p>
   </div>
+  <button type="button" id="headerSignOutBtn" class="headerSignOut" aria-label="Abmelden oder anderes Konto verwenden">Abmelden</button>
   <button type="button" id="refreshBtn" class="iconBtn" aria-label="Aktualisieren" title="Aktualisieren">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
   </button>
@@ -373,7 +378,8 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
     <div class="card">
       <div class="statusLine"><span class="dot ok" aria-hidden="true"></span><span id="accountName">Angemeldet</span></div>
       <p class="hint" id="accountHint">Mit Google angemeldet. Du siehst nur deine eigenen Geräte und ausdrücklich mit dir geteilte Familien-Geräte.</p>
-      <button type="button" id="signOutBtn" class="btn ghost wide">Abmelden</button>
+      <p class="hint">Der Browser merkt sich deine Anmeldung, darum kommen deine Geräte beim Öffnen sofort wieder. Erst nach „Abmelden“ ist wieder eine Anmeldung nötig – so wechselst du auch das Konto.</p>
+      <button type="button" id="signOutBtn" class="btn ghost wide">Abmelden / anderes Konto</button>
     </div>
     <div class="card">
       <h2>Was die Webseite kann</h2>
@@ -974,6 +980,7 @@ googleBtn.addEventListener("click", async () => {
   finally { googleBtn.disabled = false; }
 });
 signOutBtn.addEventListener("click", doSignOut);
+$("headerSignOutBtn").addEventListener("click", doSignOut);
 $("inviteSignOutBtn").addEventListener("click", doSignOut);
 $("accessSignOutBtn").addEventListener("click", doSignOut);
 $("inviteRetryBtn").addEventListener("click", () => {
