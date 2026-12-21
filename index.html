@@ -150,7 +150,7 @@ h2{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1;text
       <a class="btn btn-ghost" href="meine-geraete.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg>Meine Geräte sehen</a>
       <a class="btn btn-ghost" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4.5 20h15"/></svg>Android-App herunterladen</a>
     </div>
-    <p class="hero-note">Aktuelle Version: <strong id="version-hero">2.11</strong> · Android-App plus Geräte-Ansicht im Browser · kostenlos · noch kein Code? Zugang anfragen, Code kommt persönlich per WhatsApp oder E-Mail</p>
+    <p class="hero-note">Aktuelle Version: <strong id="version-hero">2.12</strong> · Android-App plus Geräte-Ansicht im Browser · kostenlos · noch kein Code? Zugang anfragen, Code kommt persönlich per WhatsApp oder E-Mail</p>
 
     <div class="stage" aria-hidden="true">
       <div class="radar"><span></span><span></span><span></span><span></span></div>
@@ -288,7 +288,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
       <p>Offizieller Beta-Start ist am <strong>Freitag, 25. Dezember 2026</strong>. Eingeladene Tester lösen ihren persönlichen Zugangscode ein und können die Vorab-Version schon jetzt herunterladen.</p>
       <a class="btn btn-primary" href="einladung.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg>Mit Zugangscode herunterladen</a>
       <a class="btn btn-ghost" href="zugang-anfragen.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2 2"/></svg>Noch keinen Code? Zugang anfragen</a>
-      <p class="version-line">Aktuelle Version: <strong id="version-download">2.11</strong> <span id="version-state"></span></p>
+      <p class="version-line">Aktuelle Version: <strong id="version-download">2.12</strong> <span id="version-state"></span></p>
       <ul class="changes" id="changes" hidden></ul>
       <p class="version-line">Kostenlos · keine Zahlungsmethode · Updates danach direkt in der App</p>
       <p class="version-line">Vor Anfrage und Download bitte die <a href="beta-regeln.html">Beta-Regeln (Version 1.0)</a> lesen und akzeptieren: nur eigene Geräte, kein heimliches Orten, keine Ende-zu-Ende-Verschlüsselung, Beta kann Fehler haben, kein Notruf.</p>
@@ -395,7 +395,7 @@ footer .small{color:var(--soft);font-size:.9rem;margin-top:20px}
 
   /* Aktuelle Version vom Update-Server anzeigen */
   var versionUrl = "https://raw.githubusercontent.com/bibrackadriano-create/FindMe-Updates/main/updates/version.json";
-  var fallbackVersion = "2.11";
+  var fallbackVersion = "2.12";
   var versionState = document.getElementById("version-state");
   var versionController = ("AbortController" in window) ? new AbortController() : null;
   var versionTimeout = null;
