@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<title>FindMe – Standort</title>
+<meta name="description" content="Zeitlich begrenzt geteilter Standort eines FindMe-Geräts.">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" type="image/png" href="FindMe-App-Icon.png">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+/* FindMe-Design wie App und übrige Webseite: dunkel, rund, ruhig. */
+:root{
+  --bg:#0a0c10;--card:#12151c;--card-edge:rgba(255,255,255,.07);
+  --text:#e8eaee;--muted:#9aa1ad;--accent:#8fb8c9;--accent-dark:#1a2831;
+  --ok:#8fc7a5;--warn:#d9b48f;--danger:#d99a8f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.5}
+.topbar{display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto;
+  padding:calc(18px + env(safe-area-inset-top)) 20px 14px}
+.mark{width:46px;height:46px;border-radius:13px;flex:none;overflow:hidden;
+  background:var(--accent-dark);border:1px solid var(--card-edge)}
+.mark img{width:100%;height:100%;display:block}
+.topTitle{flex:1;min-width:0}
+h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sub{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+main{padding:10px 16px calc(28px + env(safe-area-inset-bottom));
+  max-width:640px;margin:0 auto;width:100%}
+.card{background:linear-gradient(180deg,#141821,#10131a);
+  border:1px solid var(--card-edge);border-radius:20px;
+  padding:22px;margin-bottom:18px;max-width:100%}
+h2{margin:0 0 8px;font-size:18px;font-weight:650;overflow-wrap:anywhere}
+.hint{color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
+.hint.small{font-size:14px;margin:12px 0 0}
+.statusLine{display:flex;align-items:center;gap:10px;font-weight:600;
+  font-size:17px;margin-bottom:6px;overflow-wrap:anywhere}
+.dot{width:10px;height:10px;border-radius:50%;background:#4a505c;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--danger)}
+.noticeBanner{border:1px solid rgba(217,180,143,.45);background:#1d1912;
+  color:#e6d3b8;border-radius:16px;padding:14px 16px;margin:6px 0 16px;
+  font-size:14.5px;overflow-wrap:anywhere}
+.errorBanner{border:1px solid rgba(217,154,143,.5);background:#241512;
+  color:#f0c9c0;border-radius:16px;padding:14px 16px;margin:6px 0 16px;
+  font-size:14.5px;overflow-wrap:anywhere}
+.mapCard{padding:12px}
+#map{position:relative;height:46vh;min-height:320px;max-height:520px;
+  border-radius:14px;overflow:hidden;background:#10141b;z-index:0}
+.leaflet-container{font-family:inherit;background:#10141b}
+#map .leaflet-tile{filter:invert(90%) hue-rotate(185deg) saturate(.32)
+  brightness(.92) contrast(.92)}
+.leaflet-control-attribution{background:rgba(10,12,16,.78)!important;
+  color:#9aa1ad!important;font-size:11px!important;padding:2px 6px}
+.leaflet-control-attribution a{color:#b9c4cf!important}
+.leaflet-bar a{background:#171b23!important;color:var(--text)!important;
+  border-color:var(--card-edge)!important;width:44px!important;
+  height:44px!important;line-height:44px!important}
+.deviceMarker{display:flex;flex-direction:column;align-items:center;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+.deviceMarker .pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;
+  transform:rotate(-45deg);background:var(--accent);
+  border:2px solid #0d141d;display:grid;place-items:center}
+.deviceMarker .pin span{transform:rotate(45deg);width:24px;height:24px;
+  display:grid;place-items:center;overflow:hidden;border-radius:50%;
+  color:#0d141d}
+.deviceMarker .pin svg{width:17px;height:17px}
+.deviceMarker .markerName{margin-top:3px;background:rgba(10,12,16,.85);
+  color:var(--text);border:1px solid var(--card-edge);border-radius:999px;
+  padding:2px 9px;font-size:11.5px;font-weight:650;white-space:nowrap;
+  max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.metaRows{margin-top:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 8px;margin-left:-8px;margin-right:-8px;
+  border-bottom:1px solid var(--card-edge);border-radius:12px;min-height:56px}
+.row:last-child{border-bottom:none}
+.rowTitle{font-weight:600;overflow-wrap:anywhere}
+.rowHint{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.rowValue{color:var(--muted);text-align:right;overflow-wrap:anywhere;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;
+  width:fit-content;max-width:100%;background:var(--accent);color:#0d141d;
+  border:none;border-radius:14px;padding:14px 20px;font-size:16px;
+  font-weight:650;line-height:1.25;text-align:center;overflow-wrap:anywhere;
+  cursor:pointer;font-family:inherit;min-height:52px;text-decoration:none}
+.btn.ghost{background:#1c212b;color:var(--text)}
+.btn.wide{width:100%;margin-top:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn{transition:transform .12s ease,opacity .12s ease}
+.btn:active{transform:scale(.96);opacity:.88}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.limits{margin:0;padding-left:20px;color:var(--muted)}
+.limits li{margin-bottom:9px;overflow-wrap:anywhere}
+.limits strong{color:var(--text)}
+@media(max-width:430px){
+  main{padding-left:12px;padding-right:12px}
+  .card{padding:18px 16px;margin-bottom:14px}
+  .mapCard{padding:10px}
+  #map{min-height:300px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="mark"><img src="FindMe-App-Icon.png" alt=""></div>
+  <div class="topTitle">
+    <h1>FindMe Standort</h1>
+    <p class="sub">Zeitlich begrenzt geteilt, ohne Anmeldung</p>
+  </div>
+</header>
+<main>
+  <section class="card" aria-live="polite">
+    <div class="statusLine"><span class="dot" id="statusDot"></span>
+      <span id="status">Standort wird geladen …</span></div>
+    <p class="hint" id="details">Einen Moment bitte.</p>
+    <div class="errorBanner" id="errorBox" hidden></div>
+    <div class="noticeBanner" id="noticeBox" hidden></div>
+    <div class="metaRows" id="metaRows" hidden>
+      <div class="row"><div><div class="rowTitle">Stand</div>
+        <div class="rowHint">Letzte Meldung des Geräts</div></div>
+        <div class="rowValue" id="metaStand">–</div></div>
+      <div class="row"><div><div class="rowTitle">Genauigkeit</div>
+        <div class="rowHint">Ungefährer Radius</div></div>
+        <div class="rowValue" id="metaAccuracy">–</div></div>
+      <div class="row"><div><div class="rowTitle">Akku</div>
+        <div class="rowHint">Beim letzten Stand</div></div>
+        <div class="rowValue" id="metaBattery">–</div></div>
+      <div class="row"><div><div class="rowTitle">Link gültig bis</div>
+        <div class="rowHint">Danach geht er nicht mehr</div></div>
+        <div class="rowValue" id="metaExpires">–</div></div>
+    </div>
+    <p class="hint small" id="refreshHint">Die Seite lädt den Stand
+      automatisch alle 60 Sekunden neu.</p>
+    <button type="button" class="btn ghost wide" id="refreshBtn">
+      Jetzt neu laden</button>
+  </section>
+
+  <section class="card mapCard" id="mapCard" hidden>
+    <div id="map" role="img" aria-label="Karte mit dem geteilten Standort"></div>
+    <a class="btn wide" id="routeLink" href="#" target="_blank"
+      rel="noopener noreferrer">Route in OpenStreetMap öffnen</a>
+    <p class="hint small">Beim Öffnen der Route und beim Laden der
+      Kartenbilder sieht OpenStreetMap die Kartenregion und deine
+      Internet-Adresse (IP).</p>
+  </section>
+
+  <section class="card">
+    <h2>Wichtige Hinweise, ehrlich gesagt</h2>
+    <ul class="limits">
+      <li><strong>Der Link ist wie ein Passwort.</strong> Wer ihn hat,
+        kann Gerätename, Standort, Akku und Stand sehen, bis er
+        abläuft oder der Besitzer ihn widerruft. Bitte nicht
+        weitergeben und nicht öffentlich posten.</li>
+      <li>Diese Seite zeigt <strong>nur dieses eine geteilte Gerät</strong>.
+        Sie kann keine anderen Geräte oder Links auflisten.</li>
+      <li><strong>Keine Ende-zu-Ende-Verschlüsselung:</strong> Der
+        Betreiber kann die geteilten Daten in seiner Firebase-Konsole
+        sehen.</li>
+      <li>Ein ausgeschaltetes Gerät oder ein Gerät ohne Internet sendet
+        keinen neuen Standort. Dann bleibt der letzte Stand mit seiner
+        Zeit stehen, er ist nicht „live“.</li>
+      <li><strong>Kein Notruf:</strong> FindMe ersetzt keinen Notruf.
+        Im Ernstfall immer <strong>112</strong> wählen.</li>
+      <li>Hinweis für den Betreiber: Würde App Check für Firestore auf
+        „Erzwingen“ gestellt, würde diese Seite blockiert, solange sie
+        kein eigenes Web-App-Check hat.</li>
+    </ul>
+  </section>
+</main>
+<script src="leaflet/leaflet.js"></script>
+<script type="module">
+import { FIREBASE_CONFIG, FIREBASE_READY } from "./firebase-config.js";
+
+/* Standort-Link-Seite: liest NUR das eine shares-Dokument zum exakten
+   Token per Firestore REST (kein Auflisten, keine Anmeldung). Das
+   Token steht nur im Fragment (#token=...), damit es nicht an den
+   Server geht und nicht in Server-Logs landet. Ein Token in der
+   Adresszeile hinter dem Fragezeichen wird abgelehnt und gar nicht
+   erst verwendet, weil es in Verlauf und Logs landen kann.
+   Das Token wird nirgends protokolliert. */
+const REFRESH_MS = 60000;
+const TOKEN_PATTERN = /^[A-Za-z0-9]{32,128}$/;
+
+const el = (id) => document.getElementById(id);
+let map = null;
+let marker = null;
+let accuracyCircle = null;
+let loading = false;
+let stopped = false;
+let knownExpiresAtMs = 0;
+let lastLat = null;
+let lastLng = null;
+
+function setStatus(text, tone) {
+  el("status").textContent = text;
+  el("statusDot").className = "dot" + (tone ? " " + tone : "");
+}
+function showError(text) {
+  el("errorBox").textContent = text || "";
+  el("errorBox").hidden = !text;
+}
+function showNotice(text) {
+  el("noticeBox").textContent = text || "";
+  el("noticeBox").hidden = !text;
+}
+function stopRefreshing(reason) {
+  stopped = true;
+  el("refreshBtn").hidden = true;
+  el("refreshHint").textContent = reason;
+}
+function fmtTime(ms) {
+  return ms > 0 ? new Date(ms).toLocaleString("de-DE") : "unbekannt";
+}
+function ageText(ms) {
+  if (!(ms > 0)) return "";
+  const diff = Date.now() - ms;
+  if (diff < -5 * 60 * 1000) return " (Zeit liegt in der Zukunft)";
+  if (diff < 60 * 1000) return " (gerade eben)";
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 60) return " (vor " + minutes + " Min.)";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return " (vor " + hours + " Std.)";
+  return " (vor " + Math.floor(hours / 24) + " Tagen)";
+}
+function fieldValue(fields, name) {
+  const f = fields && fields[name];
+  if (!f || typeof f !== "object") return null;
+  if ("stringValue" in f) return String(f.stringValue);
+  if ("doubleValue" in f) return Number(f.doubleValue);
+  if ("integerValue" in f) return Number(f.integerValue);
+  if ("booleanValue" in f) return f.booleanValue === true;
+  if ("timestampValue" in f) {
+    const ms = Date.parse(f.timestampValue);
+    return Number.isFinite(ms) ? ms : null;
+  }
+  return null;
+}
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+function hideLocation() {
+  el("mapCard").hidden = true;
+  el("metaRows").hidden = true;
+  lastLat = null;
+  lastLng = null;
+}
+function showTerminal(title, text) {
+  hideLocation();
+  showError("");
+  showNotice("");
+  setStatus(title, "bad");
+  el("details").textContent = text;
+  stopRefreshing("Dieser Link wird nicht weiter neu geladen. "
+    + "Bitte den Absender um einen neuen Link bitten, wenn nötig.");
+}
+function ensureMap(lat, lng, name, accuracyM) {
+  el("mapCard").hidden = false;
+  el("routeLink").href = "https://www.openstreetmap.org/directions?to="
+    + encodeURIComponent(lat + "," + lng);
+  if (!window.L) {
+    /* Karte geht nicht: ehrlich sagen, Route-Knopf bleibt nutzbar. */
+    el("map").textContent = "Die Karte konnte nicht geladen werden. "
+      + "Der Route-Knopf unten geht trotzdem.";
+    return;
+  }
+  if (!map) {
+    map = window.L.map("map", { zoomControl: true })
+      .setView([lat, lng], 16);
+    window.L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 19,
+        attribution: "&copy; OpenStreetMap-Mitwirkende" }).addTo(map);
+  }
+  const icon = window.L.divIcon({
+    className: "",
+    html: '<div class="deviceMarker"><div class="pin"><span>'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+      + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="7" y="2" width="10" height="20" rx="2"/>'
+      + '<path d="M12 18h.01"/></svg></span></div>'
+      + '<div class="markerName">' + escapeHtml(name) + "</div></div>",
+    iconSize: [120, 58],
+    iconAnchor: [60, 40],
+  });
+  if (!marker) {
+    marker = window.L.marker([lat, lng], { icon }).addTo(map);
+  } else {
+    marker.setLatLng([lat, lng]);
+    marker.setIcon(icon);
+  }
+  if (accuracyCircle) {
+    map.removeLayer(accuracyCircle);
+    accuracyCircle = null;
+  }
+  if (Number.isFinite(accuracyM) && accuracyM > 0) {
+    accuracyCircle = window.L.circle([lat, lng], {
+      radius: Math.min(accuracyM, 100000),
+      color: "#8fb8c9", weight: 1, fillColor: "#8fb8c9",
+      fillOpacity: 0.15,
+    }).addTo(map);
+  }
+  if (lastLat === null
+      || Math.abs(lat - lastLat) > 0.0005
+      || Math.abs(lng - lastLng) > 0.0005) {
+    map.setView([lat, lng], Math.max(map.getZoom(), 15));
+  }
+  lastLat = lat;
+  lastLng = lng;
+  setTimeout(() => { if (map) map.invalidateSize(); }, 60);
+}
+
+function tokenFromFragment() {
+  const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+  return (params.get("token") || "").trim();
+}
+function hasQueryToken() {
+  return new URLSearchParams(location.search).has("token");
+}
+
+async function load() {
+  if (loading || stopped) return;
+  if (knownExpiresAtMs > 0 && knownExpiresAtMs <= Date.now()) {
+    showTerminal("Dieser Standort-Link ist abgelaufen.",
+      "Die Gültigkeit ist vorbei. Bitte den Absender um einen neuen "
+      + "Link bitten, wenn der Standort noch gebraucht wird.");
+    return;
+  }
+  loading = true;
+  el("refreshBtn").disabled = true;
+  try {
+    const token = tokenFromFragment();
+    const url = "https://firestore.googleapis.com/v1/projects/"
+      + encodeURIComponent(FIREBASE_CONFIG.projectId)
+      + "/databases/(default)/documents/shares/"
+      + encodeURIComponent(token)
+      + "?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey);
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (response.status === 403 || response.status === 404) {
+      /* Regeln geben abgelaufene/widerrufene/unbekannte Links gar
+         nicht erst heraus. Ehrlich: nicht unterscheidbar. */
+      showTerminal("Standort nicht verfügbar.",
+        "Dieser Link ist abgelaufen, wurde widerrufen oder ist "
+        + "ungültig. Aus Sicherheitsgründen lässt sich das hier nicht "
+        + "unterscheiden. Bitte den Absender um einen neuen Link "
+        + "bitten, wenn nötig.");
+      return;
+    }
+    if (response.status === 429) {
+      showError("Gerade kommen zu viele Anfragen an. Bitte kurz "
+        + "warten, die Seite versucht es automatisch erneut.");
+      setStatus("Bitte kurz warten …", "warn");
+      return;
+    }
+    if (!response.ok) {
+      showError("Der Standort konnte nicht geladen werden (Fehler "
+        + response.status + "). Die Seite versucht es automatisch "
+        + "erneut.");
+      setStatus("Laden fehlgeschlagen", "warn");
+      return;
+    }
+    const doc = await response.json();
+    const fields = (doc && doc.fields) || {};
+    const revoked = fieldValue(fields, "revoked") === true;
+    const expiresAtMs = fieldValue(fields, "expiresAtMs");
+    knownExpiresAtMs = Number.isFinite(expiresAtMs) ? expiresAtMs : 0;
+    if (revoked || (knownExpiresAtMs > 0
+        && knownExpiresAtMs <= Date.now())) {
+      showTerminal("Dieser Standort-Link ist abgelaufen oder "
+        + "wurde widerrufen.",
+        "Es wird kein Standort mehr gezeigt. Bitte den Absender um "
+        + "einen neuen Link bitten, wenn nötig.");
+      return;
+    }
+    showError("");
+    const name = fieldValue(fields, "name") || "Gerät";
+    const lat = fieldValue(fields, "lat");
+    const lng = fieldValue(fields, "lng");
+    const accuracyM = fieldValue(fields, "accuracyM");
+    const battery = fieldValue(fields, "battery");
+    const updatedAtMs = fieldValue(fields, "updatedAtMs");
+    el("metaRows").hidden = false;
+    el("metaStand").textContent = fmtTime(updatedAtMs)
+      + ageText(updatedAtMs);
+    el("metaAccuracy").textContent =
+      Number.isFinite(accuracyM) && accuracyM > 0
+        ? "ca. " + Math.round(accuracyM) + " m" : "unbekannt";
+    el("metaBattery").textContent =
+      Number.isFinite(battery) && battery >= 0 && battery <= 100
+        ? Math.round(battery) + " %" : "unbekannt";
+    el("metaExpires").textContent = fmtTime(knownExpiresAtMs);
+    const hasLocation = Number.isFinite(lat) && Number.isFinite(lng)
+      && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+    if (!hasLocation) {
+      hideLocation();
+      el("metaRows").hidden = false;
+      setStatus(name + ": Noch kein Standort vorhanden.", "warn");
+      el("details").textContent = "Das Gerät hat für diesen Link "
+        + "noch keinen Standort gemeldet. Es ist vielleicht aus, "
+        + "hat kein Internet oder das Teilen ist ausgeschaltet. "
+        + "Die Seite lädt automatisch neu.";
+      showNotice("");
+      return;
+    }
+    const stale = !(updatedAtMs > 0)
+      || Date.now() - updatedAtMs > 15 * 60 * 1000;
+    setStatus(name + " war zuletzt hier:", stale ? "warn" : "ok");
+    el("details").textContent = stale
+      ? "Achtung: Dieser Stand ist nicht frisch. Das Gerät meldet "
+        + "sich gerade vielleicht nicht (aus, kein Internet oder "
+        + "Teilen aus)."
+      : "Das ist der zuletzt gemeldete Standort des Geräts.";
+    showNotice("");
+    ensureMap(lat, lng, name, accuracyM);
+  } catch (error) {
+    showError("Der Standort konnte nicht geladen werden. Internet "
+      + "prüfen, die Seite versucht es automatisch erneut.");
+    setStatus("Laden fehlgeschlagen", "warn");
+  } finally {
+    loading = false;
+    el("refreshBtn").disabled = false;
+  }
+}
+
+function start() {
+  el("refreshBtn").addEventListener("click", load);
+  if (hasQueryToken()) {
+    /* Ablehnen statt still verwenden und Adresse bereinigen, damit
+       das Token nicht noch weiter kopiert wird. */
+    try {
+      history.replaceState(null, "", location.pathname);
+    } catch (error) { /* Bereinigen ist nur Zusatzschutz. */ }
+    showTerminal("Dieser Link wird so nicht angenommen.",
+      "Das geheime Token steht hinter dem Fragezeichen in der "
+      + "Adresse. So kann es im Verlauf und in Logs landen, deshalb "
+      + "wird es hier nicht verwendet. Bitte den Absender um den "
+      + "richtigen Link bitten: Bei ihm steht das Token hinter dem "
+      + "Rautezeichen (#token=...). Den falschen Link am besten aus "
+      + "dem Verlauf löschen.");
+    return;
+  }
+  const token = tokenFromFragment();
+  if (!TOKEN_PATTERN.test(token)) {
+    showTerminal("Dieser Link ist ungültig oder unvollständig.",
+      "Bitte den vollständigen Link aus der Nachricht öffnen, ohne "
+      + "etwas abzuschneiden. Hinter dem Rautezeichen muss "
+      + "#token=... stehen.");
+    return;
+  }
+  if (!FIREBASE_READY) {
+    showTerminal("Die Webseite ist noch nicht fertig eingerichtet.",
+      "Bitte den Betreiber fragen. Es wird kein Standort gezeigt.");
+    return;
+  }
+  load();
+  setInterval(() => {
+    if (!document.hidden) load();
+  }, REFRESH_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) load();
+  });
+}
+start();
+</script>
+</body>
+</html>
