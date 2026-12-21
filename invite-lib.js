@@ -16,8 +16,8 @@ export const ADMIN_EMAIL = "bibrack.adriano@gmail.com";
 // Beta-Regeln (beta-regeln.html): Version + Stand der Zustimmung.
 // Muss in access-request-lib.js, beta-regeln.html und den
 // Firestore-Regeln gleich sein – Tests prüfen das.
-export const TERMS_VERSION = "1.0";
-export const TERMS_DATE = "18. Dezember 2026";
+export const TERMS_VERSION = "1.1";
+export const TERMS_DATE = "22. Dezember 2026";
 // Zustimmung aktuell? (Version gleich + Zeitpunkt vorhanden)
 export function termsAcceptedCurrent(data) {
   return !!data && data.termsVersion === TERMS_VERSION &&

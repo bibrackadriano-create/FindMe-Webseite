@@ -36,8 +36,8 @@ export const DEFAULT_LIMIT = 50;
 // Beta-Regeln (beta-regeln.html): Version + Stand der Zustimmung.
 // Muss in invite-lib.js, beta-regeln.html und den Firestore-
 // Regeln gleich sein – Tests prüfen das.
-export const TERMS_VERSION = "1.0";
-export const TERMS_DATE = "18. Dezember 2026";
+export const TERMS_VERSION = "1.1";
+export const TERMS_DATE = "22. Dezember 2026";
 export const LIMIT_MAX = 10000;
 
 // E-Mail-Vergleiche immer ohne Groß-/Kleinschreibung und Leerzeichen.
