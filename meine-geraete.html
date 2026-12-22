@@ -62,6 +62,13 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
   border-radius:16px;padding:14px 16px;margin:6px 0 16px;font-size:14.5px;overflow-wrap:anywhere}
 .errorBanner{border:1px solid rgba(217,154,143,.5);background:#241512;color:#f0c9c0;
   border-radius:16px;padding:14px 16px;margin:6px 0 16px;font-size:14.5px;overflow-wrap:anywhere}
+.inAppNotice{box-sizing:border-box;width:100%;max-width:100%;margin-top:14px;padding:14px 16px;border:1px solid rgba(217,180,143,.55);border-radius:16px;background:#1d1912;color:#e6d3b8;text-align:left;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.inAppNotice strong{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.inAppNotice p{margin:0}
+.inAppNotice ol{margin:10px 0 0;padding-left:22px}
+.inAppNotice li+li{margin-top:4px}
+.inAppNotice .btn.wide{margin-top:12px}
+.inAppCopyStatus{min-height:1.45em;margin-top:8px!important;color:#cfe8d8}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;
   background:var(--accent);color:#0d141d;border:none;border-radius:14px;padding:14px 20px;
   font-size:16px;font-weight:650;line-height:1.25;text-align:center;overflow-wrap:anywhere;
@@ -246,6 +253,19 @@ h2{margin:0 0 8px;font-size:18px;font-weight:650}
       Android-App, um deine Geräte zu sehen – auch auf dem iPhone.
       Ohne Anmeldung zeigt FindMe keine Geräte und keine Standorte. Der Browser merkt sich die Anmeldung, bis du dich oben über „Abmelden“ abmeldest.</p>
     <button type="button" id="googleBtn" class="btn wide">Mit Google anmelden</button>
+    <div class="inAppNotice" id="inapp-notice" role="alert" hidden>
+      <strong>Bitte in Chrome oder Safari öffnen</strong>
+      <p>Du bist gerade im Browser einer anderen App (zum Beispiel Snapchat).
+        Dort bleibt die Google-Anmeldung oft auf einer weißen Seite hängen.
+        Deshalb startet FindMe die Anmeldung hier nicht.</p>
+      <ol>
+        <li>Tippe auf „Link kopieren“.</li>
+        <li>Öffne <b>Chrome</b> auf Android oder <b>Safari</b> auf dem iPhone.</li>
+        <li>Füge den Link oben in die Adresszeile ein und melde dich dort mit Google an.</li>
+      </ol>
+      <button type="button" class="btn ghost wide" id="copy-link-btn">Link kopieren</button>
+      <p class="inAppCopyStatus" id="copy-link-status" aria-live="polite"></p>
+    </div>
     <div class="noticeBanner" id="setupNotice" hidden>
       Die Web-Anmeldung ist noch nicht eingerichtet. Danach funktioniert
       dieser Knopf mit dem echten Google-Konto.
@@ -920,14 +940,55 @@ function authErrorText(error) {
   return "Die Google-Anmeldung hat nicht geklappt. Bitte erneut versuchen.";
 }
 function inAppBrowser() {
-  return /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|musical_ly|; wv\)/i
-    .test(navigator.userAgent || "");
+  const ua = navigator.userAgent || "";
+  if (/Snapchat|Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Bytedance|Twitter|WhatsApp|Telegram|Discord|Line\/|KakaoTalk|MicroMessenger|QQ\/|Pinterest|Reddit|LinkedInApp|Slack|GSA\/|; wv\)/i
+      .test(ua)) return true;
+  // iPhone/iPad: Eingebettete Browser melden sich oft ohne „Safari“.
+  // Echte Alternativ-Browser (Chrome/Firefox/Edge/Opera) bleiben erlaubt.
+  return /(iPhone|iPad|iPod)/i.test(ua) && /AppleWebKit/i.test(ua) &&
+    !/Safari\//i.test(ua) && !/(CriOS|FxiOS|EdgiOS|OPiOS)\//i.test(ua);
 }
+async function copyCurrentLink() {
+  const url = location.href;
+  const status = $("copy-link-status");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = url;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("copy-failed");
+    }
+    status.textContent = "Link kopiert. Öffne jetzt Chrome oder Safari und füge ihn oben ein.";
+  } catch (_) {
+    status.textContent = "Kopieren ging hier nicht. Schreibe diese Adresse in Chrome oder Safari ab: " + url;
+  }
+}
+function setupInAppNotice(loginButton) {
+  if (!inAppBrowser()) return false;
+  $("inapp-notice").hidden = false;
+  if (loginButton) loginButton.disabled = true;
+  const copyButton = $("copy-link-btn");
+  if (!copyButton.dataset.ready) {
+    copyButton.dataset.ready = "1";
+    copyButton.addEventListener("click", copyCurrentLink);
+  }
+  return true;
+}
+setupInAppNotice(googleBtn);
 async function signInGoogle() {
+  if (setupInAppNotice(googleBtn)) return;
   const { authMod } = await loadFirebase();
   const provider = new authMod.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  if (inAppBrowser()) { await authMod.signInWithRedirect(auth, provider); return; }
   try { await authMod.signInWithPopup(auth, provider); }
   catch (error) {
     const code = String((error && error.code) || "");
@@ -951,7 +1012,7 @@ async function initFirebaseAuth() {
   show("loading");
   try {
     const { authMod } = await loadFirebase();
-    try { await authMod.getRedirectResult(auth); }
+    try { if (!inAppBrowser()) await authMod.getRedirectResult(auth); }
     catch (error) {
       show("login");
       setError("loginError", authErrorText(error));
@@ -977,7 +1038,7 @@ googleBtn.addEventListener("click", async () => {
   googleBtn.disabled = true;
   try { await signInGoogle(); }
   catch (error) { setError("loginError", authErrorText(error)); }
-  finally { googleBtn.disabled = false; }
+  finally { googleBtn.disabled = inAppBrowser(); }
 });
 signOutBtn.addEventListener("click", doSignOut);
 $("headerSignOutBtn").addEventListener("click", doSignOut);
